@@ -96,15 +96,33 @@ async function buscar(page: Page, email: string, codigo: string) {
   await page.getByRole('button', { name: 'Buscar', exact: true }).click();
 }
 
-test('cambio de grupo: rechazado a un grupo completo y aplicado a uno con plaza', async ({ page }) => {
+test('cambio de grupo: rechazado si cambió en otra pestaña y aplicado al repetirlo', async ({ page, context }) => {
   await page.goto('./');
   await buscar(page, 'silvia.ramos@example.com', 'I-0011');
   const tarjeta = page.locator('li[data-codigo="I-0011"]');
   await tarjeta.getByRole('button', { name: 'Cambiar de grupo' }).click();
-  await tarjeta.getByLabel('Nuevo grupo para I-0011').selectOption('aje-x');
+  const select = tarjeta.getByLabel('Nuevo grupo para I-0011');
+  // Un grupo completo no se puede elegir.
+  await expect(select.locator('option[value="aje-x"]')).toBeDisabled();
+  await select.selectOption('rob-mj');
+
+  // Mientras tanto, la misma familia la cambia desde otra pestaña.
+  const otra = await context.newPage();
+  await otra.goto('./');
+  await buscar(otra, 'silvia.ramos@example.com', 'I-0011');
+  const enOtra = otra.locator('li[data-codigo="I-0011"]');
+  await enOtra.getByRole('button', { name: 'Cambiar de grupo' }).click();
+  await enOtra.getByLabel('Nuevo grupo para I-0011').selectOption('tea-v');
+  await enOtra.getByRole('button', { name: 'Confirmar cambio' }).click();
+  await expect(otra.getByText('I-0011 ahora está en Teatro')).toBeVisible();
+  await otra.close();
+
   await tarjeta.getByRole('button', { name: 'Confirmar cambio' }).click();
-  await expect(tarjeta.getByText('no tiene plazas libres')).toBeVisible();
-  await expect(tarjeta).toContainText('Viernes');
+  await expect(tarjeta.getByRole('alert')).toContainText('ha cambiado mientras la mirabas');
+  await expect(tarjeta).toContainText('Teatro');
+  await tarjeta.getByRole('button', { name: 'No cambiar' }).click();
+  await expect(tarjeta.getByRole('button', { name: 'Cambiar de grupo' })).toBeFocused();
+  await tarjeta.getByRole('button', { name: 'Cambiar de grupo' }).click();
   await tarjeta.getByLabel('Nuevo grupo para I-0011').selectOption('rob-mj');
   await tarjeta.getByRole('button', { name: 'Confirmar cambio' }).click();
   await expect(page.getByText('I-0011 ahora está en Robótica con LEGO')).toBeVisible();
@@ -116,10 +134,11 @@ test('cancelar una plaza promueve al primero en espera', async ({ page }) => {
   await buscar(page, 'carmen.ruiz@example.com', 'I-0001');
   const tarjeta = page.locator('li[data-codigo="I-0001"]');
   await tarjeta.getByRole('button', { name: 'Cancelar inscripción' }).click();
-  await tarjeta.getByRole('button', { name: 'Sí, cancelar' }).click();
-  await expect(page.getByText('I-0001 cancelada. La plaza pasa a I-0009')).toBeVisible();
+  await tarjeta.getByRole('button', { name: 'Sí, cancelar I-0001' }).click();
+  await expect(tarjeta.getByText('I-0001 cancelada. Tu plaza pasa a la primera familia de la lista de espera.')).toBeFocused();
   await buscar(page, 'marta.delgado@example.com', 'I-0009');
   await expect(page.locator('li[data-codigo="I-0009"]')).toContainText('Con plaza');
+  await expect(page.locator('li[data-codigo="I-0009"]')).toContainText('Salió de la lista de espera');
 });
 
 test('un fallo de guardado conserva el borrador y se puede reintentar', async ({ page }) => {

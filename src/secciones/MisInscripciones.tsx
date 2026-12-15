@@ -1,22 +1,25 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Academia } from '../app/useAcademia';
 import { nuevoId } from '../app/contexto';
 import { CATALOGO, DIAS, NOMBRE_DIA, etiquetaDias, grupoPorId, nombreGrupo, tallerDeGrupo } from '../domain/catalogo';
+import { fechaCorta } from '../domain/fechas';
 import { plazasLibres, puestoEspera } from '../domain/calculos';
 import { nombresVigentes } from '../domain/historial';
 import type { Inscripcion } from '../domain/tipos';
 import { EMAIL } from '../domain/validacion';
 import { IconoAlerta, IconoCheck } from '../ui/Iconos';
-import { ErrorCampo, Rotulo, Seccion, textoPlazas } from '../ui/comun';
+import { ErrorCampo, Seccion, textoPlazas } from '../ui/comun';
 
 interface Busqueda { email: string; codigo: string }
+interface Hecho { codigo: string; texto: string; vez: number }
 
 export function MisInscripciones({ academia, consulta }: { academia: Academia; consulta: (Busqueda & { vez: number }) | null }) {
   const [email, setEmail] = useState('');
   const [codigo, setCodigo] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busqueda, setBusqueda] = useState<Busqueda | null>(null);
-  const [mensaje, setMensaje] = useState<string | null>(null);
+  // El resultado de una acción se enseña dentro de su tarjeta, donde está la vista.
+  const [hecho, setHecho] = useState<Hecho | null>(null);
 
   // «Ver en Mis inscripciones» desde la confirmación.
   useEffect(() => {
@@ -29,10 +32,15 @@ export function MisInscripciones({ academia, consulta }: { academia: Academia; c
 
   function buscar() {
     const e = email.trim();
-    if (!e) return setError('Escribe el email con el que hiciste la inscripción.');
-    if (!EMAIL.test(e)) return setError('Revisa el email: debe tener la forma nombre@dominio.es.');
+    const fallo = !e ? 'Escribe el email con el que hiciste la inscripción.'
+      : !EMAIL.test(e) ? 'Revisa el email: debe tener la forma nombre@dominio.es.' : null;
+    if (fallo) {
+      setError(fallo);
+      document.getElementById('mi-email')?.focus();
+      return;
+    }
     setError(null);
-    setMensaje(null);
+    setHecho(null);
     setBusqueda({ email: e, codigo: codigo.trim().toUpperCase() });
   }
 
@@ -49,23 +57,24 @@ export function MisInscripciones({ academia, consulta }: { academia: Academia; c
         <div className="min-w-0 flex-[2_1_16rem]">
           <label htmlFor="mi-email" className="etiqueta">Email</label>
           <input id="mi-email" type="email" autoComplete="email" className="campo" value={email}
-            onChange={(e) => setEmail(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && buscar()}
+            onChange={(e) => { setEmail(e.target.value); setError(null); }} onKeyDown={(e) => e.key === 'Enter' && buscar()}
             aria-invalid={error ? true : undefined} aria-describedby={error ? 'mi-email-error' : undefined} />
-          {error && <ErrorCampo id="mi-email-error">{error}</ErrorCampo>}
+          <div role="alert">{error && <ErrorCampo id="mi-email-error">{error}</ErrorCampo>}</div>
         </div>
         <div className="min-w-0 flex-[1_1_9rem]">
           <label htmlFor="mi-codigo" className="etiqueta">Código <span className="font-normal text-tinta-suave">(opcional)</span></label>
-          <input id="mi-codigo" className="campo num uppercase" placeholder="I-0001" value={codigo} autoComplete="off"
+          <input id="mi-codigo" className="campo num uppercase" value={codigo} autoComplete="off" aria-describedby="mi-codigo-ayuda"
             onChange={(e) => setCodigo(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && buscar()} />
+          <p id="mi-codigo-ayuda" className="ayuda">Está en la confirmación: I- y cuatro cifras.</p>
         </div>
         <button type="button" className="btn btn-primario mt-8" onClick={buscar}>Buscar</button>
       </div>
 
       <div role="status" aria-live="polite" className="mt-6">
-        {mensaje && <p className="mb-4 flex items-start gap-2 border-2 border-ok bg-ok-fondo p-3 font-bold"><IconoCheck className="mt-0.5 shrink-0" />{mensaje}</p>}
         {busqueda && resultados.length === 0 && (
           <p className="max-w-2xl border-2 border-tinta bg-papel-2 p-4">
-            <strong>No encontramos ninguna inscripción con esos datos.</strong> Revisa el email y, si lo has escrito, el código (por ejemplo, I-0016).
+            <strong>No encontramos ninguna inscripción con esos datos.</strong> Revisa el email y el código.
+            Si no tienes el código, busca solo con el email. Si aun así no aparece, llama a la academia al 600 000 000.
           </p>
         )}
         {busqueda && resultados.length > 0 && (
@@ -73,7 +82,10 @@ export function MisInscripciones({ academia, consulta }: { academia: Academia; c
         )}
       </div>
       <ul className="grid max-w-3xl gap-6">
-        {resultados.map((i) => <Tarjeta key={i.id} ins={i} academia={academia} onHecho={setMensaje} />)}
+        {resultados.map((i) => (
+          <Tarjeta key={i.id} ins={i} academia={academia} hecho={hecho?.codigo === i.codigo ? hecho : null}
+            onHecho={(texto) => setHecho({ codigo: i.codigo, texto, vez: Date.now() })} />
+        ))}
       </ul>
     </Seccion>
   );
@@ -81,7 +93,19 @@ export function MisInscripciones({ academia, consulta }: { academia: Academia; c
 
 const ESTADO: Record<Inscripcion['estado'], string> = { confirmada: 'Con plaza', en_espera: 'En lista de espera', cancelada: 'Cancelada' };
 
-function Tarjeta({ ins, academia, onHecho }: { ins: Inscripcion; academia: Academia; onHecho: (m: string) => void }) {
+/** Lo último que le ha pasado a la inscripción, para que la familia entienda su estado. */
+function ultimoCambio(academia: Academia, ins: Inscripcion): string | null {
+  const ev = [...academia.estado.eventos].reverse()
+    .find((e) => e.inscripcionId === ins.id && (e.tipo === 'promovida' || e.tipo === 'cancelada' || e.tipo === 'cambio_grupo'));
+  if (!ev) return null;
+  // shortcut: fecha del instante en UTC; puede salir un día antes cerca de medianoche.
+  const dia = fechaCorta(ev.fecha);
+  if (ev.tipo === 'promovida') return `Salió de la lista de espera y tiene plaza desde el ${dia}.`;
+  if (ev.tipo === 'cancelada') return `Cancelada el ${dia}.`;
+  return `Cambió de grupo el ${dia}.`;
+}
+
+function Tarjeta({ ins, academia, hecho, onHecho }: { ins: Inscripcion; academia: Academia; hecho: Hecho | null; onHecho: (m: string) => void }) {
   const { estado } = academia;
   const [modo, setModo] = useState<'nada' | 'cambiar' | 'cancelar'>('nada');
   const [destino, setDestino] = useState('');
@@ -92,39 +116,50 @@ function Tarjeta({ ins, academia, onHecho }: { ins: Inscripcion; academia: Acade
   const taller = tallerDeGrupo(ins.grupoId);
   const grupo = grupoPorId(ins.grupoId)!;
   const puesto = puestoEspera(estado, ins.id);
+  const cambio = ultimoCambio(academia, ins);
+  const aviso = useRef<HTMLParagraphElement>(null);
+
+  // Tras una acción, el foco va al resultado, dentro de la tarjeta.
+  useEffect(() => { if (hecho) aviso.current?.focus(); }, [hecho]);
 
   function abrir(m: 'cambiar' | 'cancelar') {
     setModo(m); setError(null); setDestino('');
     setAccion({ id: nuevoId(), revision: ins.revision });
     requestAnimationFrame(() => document.getElementById(`${m}-${ins.id}`)?.focus());
   }
-  function cerrar() { setModo('nada'); setAccion(null); setError(null); }
-
-  const codigoDe = (id?: string) => estado.inscripciones.find((x) => x.id === id)?.codigo;
+  // Sin hacer nada: el foco vuelve al botón que abrió el panel.
+  function cerrar(volverA?: 'cambiar' | 'cancelar') {
+    setModo('nada'); setAccion(null); setError(null);
+    if (volverA) requestAnimationFrame(() => document.getElementById(`abrir-${volverA}-${ins.id}`)?.focus());
+  }
+  function fallo(mensaje: string, campo: string) {
+    setError(mensaje);
+    document.getElementById(campo)?.focus();
+  }
 
   function cancelar() {
     if (!accion) return;
     const r = academia.ejecutarComando({ tipo: 'cancelar', id: accion.id, inscripcionId: ins.id, revision: accion.revision });
-    if (!r.ok) return setError(r.mensaje);
+    if (!r.ok) return fallo(r.mensaje, `cancelar-${ins.id}`);
     cerrar();
-    const p = r.estado.inscripciones.find((x) => x.id === r.efecto.promovida)?.codigo;
-    onHecho(`${ins.codigo} cancelada.${p ? ` La plaza pasa a ${p}, que estaba primera en la lista de espera.` : ''}`);
+    // No se nombra a la otra familia: a quien cancela no le hace falta su código.
+    onHecho(`${ins.codigo} cancelada.${r.efecto.promovida ? ' Tu plaza pasa a la primera familia de la lista de espera.' : ''}`);
   }
   function cambiar() {
     if (!accion) return;
-    if (!destino) return setError('Elige el grupo nuevo.');
+    if (!destino) return fallo('Elige el grupo nuevo.', `cambiar-${ins.id}`);
     const r = academia.ejecutarComando({ tipo: 'cambiar_grupo', id: accion.id, inscripcionId: ins.id, revision: accion.revision, grupoDestino: destino });
-    if (!r.ok) return setError(r.mensaje);
+    if (!r.ok) return fallo(r.mensaje, `cambiar-${ins.id}`);
     cerrar();
-    const p = r.estado.inscripciones.find((x) => x.id === r.efecto.promovida)?.codigo ?? codigoDe(r.efecto.promovida);
-    onHecho(`${ins.codigo} ahora está en ${nombreGrupo(destino)}.${p ? ` Su plaza anterior pasa a ${p}.` : ''}`);
+    onHecho(`${ins.codigo} ahora está en ${nombreGrupo(destino)}.${r.efecto.promovida ? ' Su plaza anterior pasa a la primera familia de la lista de espera.' : ''}`);
   }
 
-  // Grupos a los que se puede pasar: con plaza y edad compatible. El resto se muestra desactivado con el motivo.
+  // Grupos a los que se puede pasar: con plaza y edad compatible. El resto sale desactivado con el motivo.
+  // El dominio vuelve a comprobarlo todo al confirmar (plazas, edad y duplicados).
   const opciones = CATALOGO.grupos.filter((g) => g.id !== ins.grupoId).map((g) => {
     const t = tallerDeGrupo(g.id);
-    const motivo = ins.alumno.edad < t.edadMin || ins.alumno.edad > t.edadMax ? `de ${t.edadMin} a ${t.edadMax} años`
-      : plazasLibres(estado, g.id) <= 0 ? 'completo' : null;
+    const motivo = ins.alumno.edad < t.edadMin || ins.alumno.edad > t.edadMax ? `solo de ${t.edadMin} a ${t.edadMax} años`
+      : plazasLibres(estado, g.id) <= 0 ? textoPlazas(estado, g.id) : null;
     return { g, t, motivo };
   });
 
@@ -136,10 +171,19 @@ function Tarjeta({ ins, academia, onHecho }: { ins: Inscripcion; academia: Acade
           {ESTADO[ins.estado]}{puesto ? ` · puesto ${puesto}` : ''}
         </p>
       </div>
+      {hecho && (
+        <p ref={aviso} tabIndex={-1} key={hecho.vez} className="flex items-start gap-2 border-b-2 border-ok bg-ok-fondo px-4 py-3 font-bold">
+          <IconoCheck className="mt-0.5 shrink-0" />{hecho.texto}
+        </p>
+      )}
       <div className="grid gap-4 px-4 py-4 sm:grid-cols-[1fr_auto]">
         <div>
-          <p><Rotulo tallerId={taller.id} plazas={ins.estado === 'cancelada' ? 'completo' : 'libre'} className="text-[1.125rem]">{taller.nombre}</Rotulo></p>
+          {/* El trazo aquí no habla de plazas: solo marca el taller. */}
+          <p className={`text-[1.125rem] font-bold ${ins.estado === 'cancelada' ? 'text-tinta-suave' : ''}`}>
+            <span className="rotulo" data-plazas="neutro">{taller.nombre}</span>
+          </p>
           <p className="num mt-1">{etiquetaDias(grupo)}, {grupo.inicio}–{grupo.fin}</p>
+          {cambio && <p className="mt-1 text-[0.95rem] text-tinta-suave">{cambio}</p>}
           <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[0.95rem]">
             <dt className="font-bold">Alumno/a</dt><dd>{nombres.alumno}, {ins.alumno.edad} años</dd>
             <dt className="font-bold">Tutor/a</dt><dd>{nombres.tutor}</dd>
@@ -156,40 +200,42 @@ function Tarjeta({ ins, academia, onHecho }: { ins: Inscripcion; academia: Acade
         <div className="border-t-2 border-tinta px-4 py-3">
           {modo === 'nada' && (
             <div className="flex flex-wrap gap-3">
-              <button type="button" className="btn btn-secundario" onClick={() => abrir('cambiar')}>Cambiar de grupo</button>
-              <button type="button" className="btn btn-secundario" onClick={() => abrir('cancelar')}>Cancelar inscripción</button>
+              <button id={`abrir-cambiar-${ins.id}`} type="button" className="btn btn-secundario" onClick={() => abrir('cambiar')}>Cambiar de grupo</button>
+              <button id={`abrir-cancelar-${ins.id}`} type="button" className="btn btn-secundario" onClick={() => abrir('cancelar')}>Cancelar inscripción</button>
             </div>
           )}
           {modo === 'cambiar' && (
-            <div>
+            <div onKeyDown={(e) => e.key === 'Escape' && cerrar('cambiar')}>
               <label htmlFor={`cambiar-${ins.id}`} className="etiqueta">Nuevo grupo para {ins.codigo}</label>
               <select id={`cambiar-${ins.id}`} className="campo" value={destino} onChange={(e) => { setDestino(e.target.value); setError(null); }}
                 aria-describedby={`cambiar-${ins.id}-ayuda${error ? ` cambiar-${ins.id}-error` : ''}`} aria-invalid={error ? true : undefined}>
                 <option value="">Elige un grupo</option>
                 {opciones.map(({ g, t, motivo }) => (
-                  <option key={g.id} value={g.id} disabled={motivo === 'de ' + t.edadMin + ' a ' + t.edadMax + ' años'}>
+                  <option key={g.id} value={g.id} disabled={motivo !== null}>
                     {t.nombre} · {etiquetaDias(g)}, {g.inicio} · {motivo ?? textoPlazas(estado, g.id)}
                   </option>
                 ))}
               </select>
+              {destino && <p className="num mt-1 font-bold">{nombreGrupo(destino)} · {textoPlazas(estado, destino)}</p>}
               <p id={`cambiar-${ins.id}-ayuda`} className="ayuda">Solo puedes pasar a un grupo con plaza libre. El cambio se hace entero o no se hace.</p>
-              {error && <ErrorCampo id={`cambiar-${ins.id}-error`}>{error}</ErrorCampo>}
+              <div role="alert">{error && <ErrorCampo id={`cambiar-${ins.id}-error`}>{error}</ErrorCampo>}</div>
               <div className="mt-3 flex flex-wrap gap-3">
                 <button type="button" className="btn btn-primario" onClick={cambiar}>Confirmar cambio</button>
-                <button type="button" className="btn btn-secundario" onClick={cerrar}>No cambiar</button>
+                <button type="button" className="btn btn-secundario" onClick={() => cerrar('cambiar')}>No cambiar</button>
               </div>
             </div>
           )}
           {modo === 'cancelar' && (
-            <div role="group" aria-labelledby={`cancelar-${ins.id}`}>
+            <div role="group" aria-labelledby={`cancelar-${ins.id}`} aria-describedby={error ? `cancelar-${ins.id}-error` : undefined}
+              onKeyDown={(e) => e.key === 'Escape' && cerrar('cancelar')}>
               <p id={`cancelar-${ins.id}`} tabIndex={-1} className="flex items-start gap-2 font-bold">
                 <IconoAlerta className="mt-0.5 shrink-0" />
                 ¿Cancelar {ins.codigo}?{ins.estado === 'confirmada' ? ' Su plaza pasará a la primera familia en espera, si la hay.' : ' Saldrá de la lista de espera.'} No se puede deshacer.
               </p>
-              {error && <ErrorCampo id={`cancelar-${ins.id}-error`}>{error}</ErrorCampo>}
+              <div role="alert">{error && <ErrorCampo id={`cancelar-${ins.id}-error`}>{error}</ErrorCampo>}</div>
               <div className="mt-3 flex flex-wrap gap-3">
-                <button type="button" className="btn btn-peligro" onClick={cancelar}>Sí, cancelar</button>
-                <button type="button" className="btn btn-secundario" onClick={cerrar}>No</button>
+                <button type="button" className="btn btn-secundario" onClick={() => cerrar('cancelar')}>No, mantenerla</button>
+                <button type="button" className="btn btn-peligro" onClick={cancelar}>Sí, cancelar {ins.codigo}</button>
               </div>
             </div>
           )}
@@ -217,7 +263,6 @@ function Semana({ grupoId, activa }: { grupoId: string; activa: boolean }) {
           );
         })}
       </ol>
-      <p className="num mt-1 text-[0.95rem] text-tinta-suave">{g.inicio}–{g.fin}</p>
     </div>
   );
 }
