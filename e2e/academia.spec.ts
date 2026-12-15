@@ -23,11 +23,12 @@ async function elegirEnHorario(p: Ambito, grupoId: string) {
 }
 
 async function rellenar(p: Ambito, datos: { alumno: string; edad: string; tutor: string; email: string }) {
+  // La casilla primero: un error que aparece al salir de un campo desplaza lo de debajo.
+  await p.getByLabel('No he incluido diagnósticos ni datos de salud').check();
   await p.getByLabel('Nombre del niño o la niña').fill(datos.alumno);
   await p.getByLabel('Edad', { exact: true }).fill(datos.edad);
   await p.getByLabel('Tu nombre').fill(datos.tutor);
   await p.getByLabel('Tu email').fill(datos.email);
-  await p.getByLabel('No he incluido diagnósticos ni datos de salud').check();
 }
 
 const guardadas = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('pequenos-pasos:v2') ?? '{"inscripciones":[]}').inscripciones.length as number);
@@ -53,7 +54,7 @@ test('el comentario bloquea un DNI al escribir y un NIE al pegar', async ({ page
   await com.pressSequentially('Tiene 8 años. DNI 12345678');
   await com.press('Z');
   await expect(com).toHaveValue('Tiene 8 años. DNI 12345678');
-  await expect(page.getByText('Quita el DNI o NIE del comentario')).toBeVisible();
+  await expect(page.getByText('Hemos quitado un DNI o NIE del comentario')).toBeVisible();
   await expect(com).toHaveAttribute('aria-invalid', 'true');
   await com.fill('Llamar al 612345678');
   await context.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
@@ -62,7 +63,21 @@ test('el comentario bloquea un DNI al escribir y un NIE al pegar', async ({ page
     dt.setData('text', ' x-1234567-l');
     el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
   });
-  await expect(com).toHaveValue('Llamar al 612345678');
+  // El NIE no entra; el teléfono y el resto del texto se conservan.
+  await expect(com).toHaveValue('Llamar al 612345678 ');
+});
+
+test('una edad de 8.5 sigue marcada como error después de editarla', async ({ page }) => {
+  await page.goto('./');
+  await elegirEnHorario(page, 'rob-mj');
+  await rellenar(page, { alumno: 'Hugo Sanz', edad: '8.5', tutor: 'Irene Sanz', email: 'irene' });
+  await page.getByRole('button', { name: 'Revisar inscripción' }).click();
+  const edad = page.getByLabel('Edad', { exact: true });
+  await expect(edad).toHaveAttribute('aria-invalid', 'true');
+  await expect(edad).toBeFocused();
+  await expect(page.getByLabel('Tu email')).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.getByText('Revisa 2 campos antes de seguir')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Revisa tu inscripción' })).toHaveCount(0);
 });
 
 test('lista de espera: tercer puesto en el Ajedrez del miércoles', async ({ page }) => {

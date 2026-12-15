@@ -8,7 +8,8 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: 0,
   reporter: [['list'], ['json', { outputFile: 'test-results/e2e.json' }]],
-  use: { baseURL: `http://localhost:${PUERTO}/`, trace: 'retain-on-failure' },
+  // Sin desplazamiento suave: un clic durante la animación de scroll caería en otro sitio.
+  use: { baseURL: `http://localhost:${PUERTO}/`, trace: 'retain-on-failure', contextOptions: { reducedMotion: 'reduce' } },
   projects: [
     { name: 'movil-360', use: { ...devices['Desktop Chrome'], viewport: { width: 360, height: 780 } } },
     { name: 'escritorio-1280', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 900 } } },

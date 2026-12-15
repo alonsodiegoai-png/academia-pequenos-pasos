@@ -34,6 +34,8 @@
   a { text-underline-offset: 0.2em; }
   [id] { scroll-margin-top: calc(var(--alto-cabecera, 6.75rem) + 0.75rem); }
   .num { font-variant-numeric: tabular-nums; }
+  p, li, dd { text-wrap: pretty; }
+  ::placeholder { color: var(--color-tinta-suave); opacity: 1; }
 }
 
 @layer components {
@@ -63,6 +65,9 @@
   }
   .rotulo[data-plazas='ultimas'] {
     background: linear-gradient(to bottom, transparent 52%, var(--fluor) 52%, var(--fluor) 96%, transparent 96%);
+  }
+  .rotulo[data-plazas='neutro'] {
+    background: linear-gradient(to bottom, transparent 6%, var(--fluor-suave) 6%, var(--fluor-suave) 94%, transparent 94%);
   }
   .rotulo[data-plazas='completo'] {
     background: linear-gradient(to bottom, transparent 6%, var(--fluor-suave) 6%, var(--fluor-suave) 94%, transparent 94%);

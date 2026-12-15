@@ -58,3 +58,12 @@ describe('normalización para duplicados', () => {
     expect(normalizarNombre('LUCIA PÉREZ')).toBe(normalizarNombre('lucia pérez'));
   });
 });
+
+import { quitarDocumentos } from './validacion';
+describe('quitar documentos de un texto insertado', () => {
+  it('quita solo el DNI o NIE y conserva el resto', () => {
+    expect(quitarDocumentos('Mi DNI es 12345678Z gracias')).toBe('Mi DNI es  gracias');
+    expect(quitarDocumentos('NIE x-1234567-l y 12.345.678-Z')).toBe('NIE  y ');
+    expect(quitarDocumentos('Llamar al 612345678')).toBe('Llamar al 612345678');
+  });
+});

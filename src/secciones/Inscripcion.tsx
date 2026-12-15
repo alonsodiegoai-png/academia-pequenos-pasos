@@ -2,11 +2,11 @@ import { useEffect, useRef, useState, type ClipboardEvent, type ReactNode } from
 import type { Academia } from '../app/useAcademia';
 import { nuevoId } from '../app/contexto';
 import { CATALOGO, etiquetaDias, formatoPrecio, grupoPorId, nombreGrupo, tallerDeGrupo } from '../domain/catalogo';
-import { listaEspera, plazasLibres } from '../domain/calculos';
+import { estadoPlazas, listaEspera, plazasLibres } from '../domain/calculos';
 import { dentroDePlazo, fechaCorta } from '../domain/fechas';
 import type { DatosInscripcion, EfectoComando, ErroresDatos } from '../domain/tipos';
 import {
-  MAX_COMENTARIO, MENSAJE_DOCUMENTO, contieneDocumento, datosVacios, validarDatos,
+  MAX_COMENTARIO, MENSAJE_DOCUMENTO_QUITADO, contieneDocumento, datosVacios, quitarDocumentos, validarDatos,
 } from '../domain/validacion';
 import { IconoAlerta, IconoCheck, IconoCopiar, IconoFlechaIzq } from '../ui/Iconos';
 import { ErrorCampo, Rotulo, Seccion, datosGrupo, textoPlazas } from '../ui/comun';
@@ -48,7 +48,11 @@ export function Inscripcion({ academia, grupoPedido, onVerInscripcion }: Props) 
   const [idTemporal, setIdTemporal] = useState(nuevoId);
   const [actualizado, setActualizado] = useState(() => ctx.ahora().toISOString());
   const [tocados, setTocados] = useState<Set<Campo>>(new Set());
-  const [intento, setIntento] = useState(false);
+  // Veces que se ha pulsado «Revisar»: los errores se enseñan tras el primer intento.
+  const [intento, setIntento] = useState(0);
+  const [reveladoEn, setReveladoEn] = useState(0);
+  const [resumen, setResumen] = useState(0);
+  const [desdeRevision, setDesdeRevision] = useState(false);
   const [erroresServidor, setErroresServidor] = useState<ErroresDatos>({});
   const [avisoDni, setAvisoDni] = useState(false);
   const [comandoId, setComandoId] = useState<string | null>(null);
@@ -75,8 +79,12 @@ export function Inscripcion({ academia, grupoPedido, onVerInscripcion }: Props) 
     if (paso !== 'datos') titulo.current?.focus();
   }, [paso]);
 
+  // Los errores del servidor solo cuentan mientras existan (cambiar un campo borra su clave).
   const errores: ErroresDatos = { ...validarDatos(datos), ...erroresServidor };
-  const visible = (c: Campo) => (intento || tocados.has(c) ? errores[c] : undefined) ?? (c === 'comentario' && avisoDni ? MENSAJE_DOCUMENTO : undefined);
+  const mostrar = (c: Campo) =>
+    tocados.has(c) || (c === 'recogeNombre' ? intento > reveladoEn : intento > 0);
+  const visible = (c: Campo) =>
+    (mostrar(c) ? errores[c] : undefined) ?? (c === 'comentario' && avisoDni ? MENSAJE_DOCUMENTO_QUITADO : undefined);
 
   function cambiar<K extends Campo>(campo: K, valor: DatosInscripcion[K]) {
     setDatos((d) => {
@@ -85,27 +93,50 @@ export function Inscripcion({ academia, grupoPedido, onVerInscripcion }: Props) 
       if (campo === 'recogeOtra' && !valor) n.recogeNombre = '';
       return n;
     });
-    setErroresServidor((e) => ({ ...e, [campo]: undefined }));
+    if (campo === 'recogeOtra' && valor) {
+      setReveladoEn(intento);
+      setTocados((t) => { const n = new Set(t); n.delete('recogeNombre'); return n; });
+    }
+    setErroresServidor((e) => {
+      const { [campo]: _quitado, ...resto } = e;
+      return resto;
+    });
     setActualizado(ctx.ahora().toISOString());
   }
   const tocar = (c: Campo) => setTocados((t) => new Set(t).add(c));
 
+  // Al escribir: si una tecla completa un DNI o NIE, esa tecla no entra. Si llega un trozo de texto
+  // (dictado, autocorrector, arrastrar), se quita solo el documento y se conserva lo demás.
   function cambiarComentario(valor: string) {
-    if (contieneDocumento(valor)) { setAvisoDni(true); return; }
-    setAvisoDni(false);
-    cambiar('comentario', valor.slice(0, MAX_COMENTARIO));
+    if (!contieneDocumento(valor)) {
+      setAvisoDni(false);
+      cambiar('comentario', valor.slice(0, MAX_COMENTARIO));
+      return;
+    }
+    setAvisoDni(true);
+    const limpio = quitarDocumentos(valor);
+    if (limpio.length < datos.comentario.length) return;
+    cambiar('comentario', limpio.slice(0, MAX_COMENTARIO));
   }
+  // Al pegar: el documento no llega a entrar; se pega el resto del texto.
   function pegarComentario(e: ClipboardEvent<HTMLTextAreaElement>) {
     const t = e.currentTarget;
-    const resultado = t.value.slice(0, t.selectionStart) + e.clipboardData.getData('text') + t.value.slice(t.selectionEnd);
-    if (contieneDocumento(resultado)) { e.preventDefault(); setAvisoDni(true); }
+    const pegado = e.clipboardData.getData('text');
+    if (!contieneDocumento(t.value.slice(0, t.selectionStart) + pegado + t.value.slice(t.selectionEnd))) return;
+    e.preventDefault();
+    setAvisoDni(true);
+    const limpio = quitarDocumentos(pegado);
+    const nuevo = t.value.slice(0, t.selectionStart) + limpio + t.value.slice(t.selectionEnd);
+    if (!contieneDocumento(nuevo)) cambiar('comentario', nuevo.slice(0, MAX_COMENTARIO));
   }
 
   function revisar() {
-    setIntento(true);
+    setIntento((n) => n + 1);
     const errs = { ...validarDatos(datos), ...erroresServidor };
     const primero = ORDEN.find((c) => errs[c]);
+    setResumen(ORDEN.filter((c) => errs[c]).length);
     if (primero) { enfocar(ID[primero]); return; }
+    setDesdeRevision(false);
     setComandoId(nuevoId()); // el id se crea al pasar a la revisión: doble clic = una sola inscripción
     setErrorEnvio(null);
     setPaso('revision');
@@ -120,7 +151,8 @@ export function Inscripcion({ academia, grupoPedido, onVerInscripcion }: Props) 
     if (r.ok) { setEfecto(r.efecto); setPaso('listo'); return; }
     if (r.errores) {
       setErroresServidor(r.errores);
-      setIntento(true);
+      setIntento((n) => n + 1);
+      setResumen(ORDEN.filter((c) => r.errores![c]).length);
       setPaso('datos');
       const primero = ORDEN.find((c) => r.errores![c]);
       if (primero) enfocar(ID[primero]);
@@ -130,14 +162,19 @@ export function Inscripcion({ academia, grupoPedido, onVerInscripcion }: Props) 
   }
 
   function nuevaInscripcion() {
-    setDatos(datosVacios()); setIdTemporal(nuevoId()); setTocados(new Set()); setIntento(false);
+    setDatos(datosVacios()); setIdTemporal(nuevoId()); setTocados(new Set()); setIntento(0); setReveladoEn(0); setResumen(0); setDesdeRevision(false);
     setErroresServidor({}); setAvisoDni(false); setComandoId(null); setErrorEnvio(null); setEfecto(null);
     setPaso('datos');
   }
 
   function volverACampo(c: Campo) {
     setPaso('datos');
+    setDesdeRevision(true);
     enfocar(ID[c]);
+  }
+  function volver() {
+    setPaso('datos');
+    enfocar('btn-revisar');
   }
 
   const totalErrores = ORDEN.filter((c) => errores[c]).length;
@@ -149,12 +186,19 @@ export function Inscripcion({ academia, grupoPedido, onVerInscripcion }: Props) 
         {paso === 'datos' && (
           <div>
             <p role="status" className="sr-only">{anuncio}</p>
-            {intento && totalErrores > 0 && (
-              <div role="alert" className="mb-6 border-2 border-error bg-error-fondo p-4">
-                <p className="flex items-center gap-2 font-bold text-error"><IconoAlerta />Revisa {totalErrores === 1 ? 'un campo' : `${totalErrores} campos`} antes de seguir:</p>
+            {desdeRevision && (
+              <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-2 border-tinta bg-papel-2 p-3">
+                <p>Cuando acabes el cambio, vuelve a la revisión.</p>
+                <button type="button" className="btn btn-secundario" onClick={revisar}>Volver a la revisión</button>
+              </div>
+            )}
+            {intento > 0 && totalErrores > 0 && (
+              <div className="mb-6 border-2 border-error bg-error-fondo p-4">
+                {/* Solo se anuncia al pulsar «Revisar», no con cada tecla. */}
+                <p role="alert" className="flex items-center gap-2 font-bold text-error"><IconoAlerta />{resumen > 0 ? `Revisa ${resumen === 1 ? 'un campo' : `${resumen} campos`} antes de seguir:` : 'Revisa estos campos:'}</p>
                 <ul className="mt-2 list-disc pl-6">
                   {ORDEN.filter((c) => errores[c]).map((c) => (
-                    <li key={c}><a href={`#${ID[c]}`} onClick={(e) => { e.preventDefault(); enfocar(ID[c]); }} className="font-bold underline">{ETIQUETA[c]}</a>: {errores[c]}</li>
+                    <li key={c}><a href={`#${ID[c]}`} onClick={(e) => { e.preventDefault(); enfocar(ID[c]); }} className="inline-block py-1 font-bold underline">{ETIQUETA[c]}</a>: {errores[c]}</li>
                   ))}
                 </ul>
               </div>
@@ -205,7 +249,7 @@ export function Inscripcion({ academia, grupoPedido, onVerInscripcion }: Props) 
                 error={visible('sinDatosSalud')} onChange={(v) => { cambiar('sinDatosSalud', v); tocar('sinDatosSalud'); }} />
             </Grupo>
 
-            <button type="button" className="btn btn-primario mt-2" onClick={revisar}>Revisar inscripción</button>
+            <button id="btn-revisar" type="button" className="btn btn-primario mt-2" onClick={revisar}>{desdeRevision ? 'Volver a la revisión' : 'Revisar inscripción'}</button>
           </div>
         )}
 
@@ -215,8 +259,8 @@ export function Inscripcion({ academia, grupoPedido, onVerInscripcion }: Props) 
             <PrevisionPlaza grupoId={datos.grupoId} academia={academia} />
             <dl className="mt-4 border-t-2 border-tinta">
               <Fila etiqueta="Grupo" campo="grupoId" onCambiar={volverACampo}>
-                <Rotulo grupoId={datos.grupoId}>{tallerDeGrupo(datos.grupoId).nombre}</Rotulo>
-                <span className="num block">{etiquetaDias(grupoPorId(datos.grupoId)!)}, {grupoPorId(datos.grupoId)!.inicio}–{grupoPorId(datos.grupoId)!.fin} · {formatoPrecio(tallerDeGrupo(datos.grupoId).precioMensual)}</span>
+                <Rotulo grupoId={datos.grupoId} plazas={estadoPlazas(estado, datos.grupoId)}>{tallerDeGrupo(datos.grupoId).nombre}</Rotulo>
+                <span className="num block">{etiquetaDias(grupoPorId(datos.grupoId)!)}, {grupoPorId(datos.grupoId)!.inicio}–{grupoPorId(datos.grupoId)!.fin} · <span className="whitespace-nowrap">{formatoPrecio(tallerDeGrupo(datos.grupoId).precioMensual)}</span></span>
               </Fila>
               <Fila etiqueta="Niño o niña" campo="alumnoNombre" onCambiar={volverACampo}>{datos.alumnoNombre.trim()}</Fila>
               <Fila etiqueta="Edad" campo="edad" onCambiar={volverACampo}>{datos.edad.trim()} años</Fila>
@@ -225,7 +269,7 @@ export function Inscripcion({ academia, grupoPedido, onVerInscripcion }: Props) 
               <Fila etiqueta="Fotos" campo="autorizaFotos" onCambiar={volverACampo}>{datos.autorizaFotos ? 'Autorizadas' : 'No autorizadas'}</Fila>
               <Fila etiqueta="Recogida" campo="recogeOtra" onCambiar={volverACampo}>{datos.recogeOtra ? `Le recoge ${datos.recogeNombre.trim()}` : 'Le recoges tú'}</Fila>
               <Fila etiqueta="Comentario" campo="comentario" onCambiar={volverACampo}>{datos.comentario.trim() || <span className="text-tinta-suave">Sin comentario</span>}</Fila>
-              <Fila etiqueta="Datos de salud" campo="sinDatosSalud" onCambiar={volverACampo}>No incluidos</Fila>
+              <Fila etiqueta="Datos de salud">No has incluido ninguno</Fila>
             </dl>
             {errorEnvio && (
               <div role="alert" className="mt-5 border-2 border-error bg-error-fondo p-4">
@@ -234,14 +278,14 @@ export function Inscripcion({ academia, grupoPedido, onVerInscripcion }: Props) 
               </div>
             )}
             <div className="mt-6 flex flex-wrap gap-3">
-              <button type="button" className="btn btn-secundario" onClick={() => setPaso('datos')}><IconoFlechaIzq />Volver</button>
+              <button type="button" className="btn btn-secundario" onClick={volver}><IconoFlechaIzq />Volver</button>
               <button type="button" className="btn btn-primario" onClick={confirmar}>{errorEnvio ? 'Reintentar' : 'Confirmar inscripción'}</button>
             </div>
           </div>
         )}
 
         {paso === 'listo' && efecto && (
-          <Listo efecto={efecto} email={datos.email.trim()} titulo={titulo} onOtra={nuevaInscripcion} onVer={onVerInscripcion} />
+          <Listo efecto={efecto} email={datos.email.trim()} alumno={datos.alumnoNombre.trim()} titulo={titulo} onOtra={nuevaInscripcion} onVer={onVerInscripcion} />
         )}
       </div>
     </Seccion>
@@ -308,7 +352,7 @@ function CampoSelect({ datos, error, onChange, onBlur, estado }: {
         {CATALOGO.talleres.map((t) => (
           <optgroup key={t.id} label={`${t.nombre} (${t.edadMin}–${t.edadMax} años, ${formatoPrecio(t.precioMensual)})`}>
             {CATALOGO.grupos.filter((g) => g.tallerId === t.id).map((g) => (
-              <option key={g.id} value={g.id}>{etiquetaDias(g)}, {g.inicio}–{g.fin} · {textoPlazas(estado, g.id)}</option>
+              <option key={g.id} value={g.id}>{t.nombre} · {etiquetaDias(g)}, {g.inicio}–{g.fin} · {textoPlazas(estado, g.id)}</option>
             ))}
           </optgroup>
         ))}
@@ -342,13 +386,13 @@ function Casilla({ campo, etiqueta, marcada, onChange, error }: {
   );
 }
 
-function Fila({ etiqueta, campo, onCambiar, children }: { etiqueta: string; campo: Campo; onCambiar: (c: Campo) => void; children: ReactNode }) {
+function Fila({ etiqueta, campo, onCambiar, children }: { etiqueta: string; campo?: Campo; onCambiar?: (c: Campo) => void; children: ReactNode }) {
   return (
     <div className="grid grid-cols-[1fr_auto] items-start gap-x-4 border-b border-filete py-2 sm:grid-cols-[11rem_1fr_auto]">
       <dt className="font-bold sm:pt-2.5">{etiqueta}</dt>
       <dd className="col-start-1 min-w-0 sm:col-start-2 sm:pt-2.5">{children}</dd>
       <dd className="col-start-2 row-span-2 row-start-1 sm:col-start-3 sm:row-span-1">
-        <button type="button" className="btn-texto" onClick={() => onCambiar(campo)} aria-label={`Cambiar ${etiqueta.toLowerCase()}`}>Cambiar</button>
+        {campo && onCambiar && <button type="button" className="btn-texto" onClick={() => onCambiar(campo)} aria-label={`Cambiar ${etiqueta.toLowerCase()}`}>Cambiar</button>}
       </dd>
     </div>
   );
@@ -366,15 +410,14 @@ function PrevisionPlaza({ grupoId, academia }: { grupoId: string; academia: Acad
         <p><strong>Tendrás plaza.</strong> Quedan {libres === 1 ? '1 plaza' : `${libres} plazas`} en este grupo.</p>
       ) : (
         <p><strong>Este grupo está completo: quedarás en lista de espera, en el puesto {listaEspera(academia.estado, grupoId).length + 1}.</strong>{' '}
-          Si se libera una plaza, pasará automáticamente a la primera familia de la lista.</p>
+          Si se libera una plaza, se da por orden de lista, sin que tengas que hacer nada.</p>
       )}
-      <p className="mt-1 text-[0.95rem] text-tinta-suave">{nombreGrupo(grupoId)}</p>
     </div>
   );
 }
 
-function Listo({ efecto, email, titulo, onOtra, onVer }: {
-  efecto: EfectoComando; email: string; titulo: React.RefObject<HTMLHeadingElement | null>; onOtra: () => void; onVer: (email: string, codigo: string) => void;
+function Listo({ efecto, email, alumno, titulo, onOtra, onVer }: {
+  efecto: EfectoComando; email: string; alumno: string; titulo: React.RefObject<HTMLHeadingElement | null>; onOtra: () => void; onVer: (email: string, codigo: string) => void;
 }) {
   const [copiado, setCopiado] = useState<'si' | 'no' | null>(null);
   const espera = efecto.estado === 'en_espera';
@@ -387,24 +430,31 @@ function Listo({ efecto, email, titulo, onOtra, onVer }: {
     }
   }
   return (
-    <div role="status" className="border-[3px] border-tinta p-5 sm:p-6" data-taller={tallerDeGrupo(efecto.grupoId).id}>
+    <div className="border-[3px] border-tinta p-5 sm:p-6" data-taller={tallerDeGrupo(efecto.grupoId).id}>
       <h3 ref={titulo} tabIndex={-1} className="flex items-center gap-2 text-[1.375rem] font-bold">
         <IconoCheck width={24} height={24} />{espera ? 'Estás en la lista de espera' : 'Inscripción confirmada'}
       </h3>
+      <p role="status" className="sr-only">
+        {espera ? `En lista de espera, puesto ${efecto.puestoEspera}.` : 'Inscripción confirmada.'} Código {efecto.codigo}.
+      </p>
       <p className="mt-4 text-tinta-suave">Tu código</p>
       <p className="num text-[3rem] font-bold leading-none tracking-tight sm:text-[4rem]" data-codigo>
-        <span className="rotulo">{efecto.codigo}</span>
+        <span className="rotulo" data-plazas="neutro">{efecto.codigo}</span>
       </p>
       <p className="mt-4 font-bold">{nombreGrupo(efecto.grupoId)}</p>
       <p className="mt-1">
         {espera
-          ? <>Estás en el <strong>puesto {efecto.puestoEspera}</strong> de la lista de espera. Si se libera una plaza, pasará a ti en orden.</>
-          : <>Tiene plaza. Guarda el código: con él y tu email puedes consultar, cambiar o cancelar.</>}
+          ? <><strong>{alumno} está en el puesto {efecto.puestoEspera}</strong> de la lista de espera. Si se libera una plaza, se da por orden de lista.</>
+          : <><strong>{alumno} tiene plaza.</strong></>}
+      </p>
+      <p className="mt-2 max-w-[60ch]">
+        Guarda el código: con él y <span className="break-all">{email}</span> puedes consultar, cambiar o cancelar la inscripción.
+        No te llegará ningún email, así que cópialo o anótalo.
       </p>
       <div className="mt-5 flex flex-wrap gap-3">
-        <button type="button" className="btn btn-secundario" onClick={copiar}><IconoCopiar />Copiar código</button>
+        <button type="button" className="btn btn-primario" onClick={copiar}><IconoCopiar />Copiar código</button>
         <button type="button" className="btn btn-secundario" onClick={() => onVer(email, efecto.codigo)}>Ver en Mis inscripciones</button>
-        <button type="button" className="btn btn-primario" onClick={onOtra}>Hacer otra inscripción</button>
+        <button type="button" className="btn btn-secundario" onClick={onOtra}>Hacer otra inscripción</button>
       </div>
       <p className="mt-2 min-h-6 text-[0.95rem]" aria-live="polite">
         {copiado === 'si' && 'Código copiado.'}

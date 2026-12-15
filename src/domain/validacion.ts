@@ -10,8 +10,14 @@ const NIE = /(?<![\p{L}\p{N}])[xyz][\s-]?\d{7}[\s-]?[a-z](?![\p{L}\p{N}])/iu;
 
 export const contieneDocumento = (texto: string) => DNI.test(texto) || NIE.test(texto);
 
+/** Quita cualquier DNI o NIE de un texto y deja el resto intacto. */
+export const quitarDocumentos = (texto: string) =>
+  texto.replace(new RegExp(DNI.source, 'giu'), '').replace(new RegExp(NIE.source, 'giu'), '');
+
 export const MENSAJE_DOCUMENTO =
   'Quita el DNI o NIE del comentario: no lo necesitamos y aquí no debe guardarse.';
+export const MENSAJE_DOCUMENTO_QUITADO =
+  'Hemos quitado un DNI o NIE del comentario: no lo necesitamos y aquí no debe guardarse.';
 
 export const normalizarNombre = (s: string) => s.replace(/\s+/g, '').toLowerCase();
 
