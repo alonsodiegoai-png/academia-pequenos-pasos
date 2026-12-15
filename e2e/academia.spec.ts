@@ -171,6 +171,25 @@ test('una copia inválida no se restaura', async ({ page }) => {
   expect(await guardadas(page)).toBe(19);
 });
 
+test('restaurar una copia válida pide confirmación antes de sustituir nada', async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Pegar o ver el texto' }).click();
+  const copia = await page.evaluate(() => {
+    const datos = JSON.parse(localStorage.getItem('pequenos-pasos:v2')!);
+    datos.inscripciones = datos.inscripciones.filter((i: { codigo: string }) => i.codigo === 'I-0018');
+    datos.eventos = datos.eventos.filter((e: { inscripcionId: string }) => datos.inscripciones.some((i: { id: string }) => i.id === e.inscripcionId));
+    datos.comandos = {};
+    return JSON.stringify({ app: 'pequenos-pasos', version: 2, exportada: '2026-12-01T10:00:00.000Z', datos });
+  });
+  await page.getByLabel('Texto de la copia (JSON)').fill(copia);
+  await page.getByRole('button', { name: 'Restaurar este texto' }).click();
+  await expect(page.getByText('La copia es válida: 1 inscripción')).toBeFocused();
+  expect(await guardadas(page)).toBe(19);
+  await page.getByRole('button', { name: 'Sí, restaurar la copia' }).click();
+  await expect(page.getByText('Copia restaurada: 1 inscripción.')).toBeVisible();
+  expect(await guardadas(page)).toBe(1);
+});
+
 test('los casos guiados del modo revisor salen todos correctos', async ({ page }) => {
   await page.goto('./');
   await page.getByRole('button', { name: 'Modo revisor' }).click();

@@ -1,5 +1,5 @@
 // Copia JSON: se restaura entera o no se restaura. validarEstado también se usa al cargar.
-import { CATALOGO, grupoPorId, tallerDeGrupo } from './catalogo';
+import { CATALOGO, grupoPorId, nombreGrupo, tallerDeGrupo } from './catalogo';
 import { confirmadas, listaEspera, plazasLibres } from './calculos';
 import type { Catalogo, EstadoDatos } from './tipos';
 
@@ -61,23 +61,24 @@ export function validarEstado(d: unknown, c: Catalogo = CATALOGO): string[] {
     idsEvento.add(e.id);
     if (!TIPOS.includes(e.tipo as string)) m.push(`Evento ${e.id}: tipo desconocido.`);
     if (!fechaValida(e.fecha)) m.push(`Evento ${e.id}: fecha no válida.`);
-    if (!esTexto(e.inscripcionId) || !ids.has(e.inscripcionId)) m.push(`Evento ${e.id}: huérfano (su inscripción no existe).`);
+    if (!esTexto(e.inscripcionId) || !ids.has(e.inscripcionId)) m.push(`Evento ${e.id}: huérfano (la inscripción a la que apunta no existe).`);
     if (e.tipo === 'creada' || e.tipo === 'migrada') origen.add(e.inscripcionId as string);
   });
   evs.forEach((e) => {
     if (esObjeto(e) && e.tipo === 'ajuste' && (!esTexto(e.corrige) || !idsEvento.has(e.corrige)))
       m.push(`Evento ${String(e.id)}: el ajuste apunta a un registro inexistente.`);
   });
-  ids.forEach((id) => { if (!origen.has(id)) m.push(`Inscripción ${id}: no tiene evento de alta en el historial.`); });
+  const codigoDe = new Map(ins.filter(esObjeto).map((x) => [x.id, x.codigo] as const));
+  ids.forEach((id) => { if (!origen.has(id)) m.push(`${String(codigoDe.get(id) ?? id)}: no tiene evento de alta en el historial.`); });
 
   if (m.length) return m;
   // Coherencia de plazas: solo con la estructura ya validada.
   const s = d as unknown as EstadoDatos;
   for (const g of c.grupos) {
     const conf = confirmadas(s, g.id);
-    if (conf > g.plazas) m.push(`Grupo ${g.id}: ${conf} inscripciones con plaza y solo hay ${g.plazas} plazas.`);
+    if (conf > g.plazas) m.push(`${nombreGrupo(g.id, c)}: ${conf} inscripciones con plaza y solo hay ${g.plazas} plazas.`);
     else if (listaEspera(s, g.id).length && plazasLibres(s, g.id, c) > 0)
-      m.push(`Grupo ${g.id}: hay familias en espera con plazas libres.`);
+      m.push(`${nombreGrupo(g.id, c)}: hay familias en espera con plazas libres.`);
   }
   return m;
 }

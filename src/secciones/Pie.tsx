@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react';
 import type { Academia } from '../app/useAcademia';
-import { exportarCopia } from '../domain/copia';
-import { fechaLocal } from '../domain/fechas';
-import { IconoAlerta, IconoCheck, IconoCopiar, IconoDescargar, IconoSubir } from '../ui/Iconos';
+import { exportarCopia, restaurarCopia } from '../domain/copia';
+import { fechaCorta, fechaLocal } from '../domain/fechas';
+import { IconoAlerta, IconoCheck, IconoCopiar, IconoDescargar, IconoInfo, IconoSubir } from '../ui/Iconos';
 import { Revisor } from './Revisor';
 
 // Autoría del portfolio: pendiente de nombre y enlace.
@@ -29,12 +29,12 @@ export function Pie({ academia }: { academia: Academia }) {
         <CopiaDatos academia={academia} />
       </div>
       <div className="border-t-2 border-tinta">
-        <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-4 sm:px-6">
           <button type="button" className="btn btn-secundario" aria-expanded={revisorAbierto} aria-controls="modo-revisor"
             onClick={() => setRevisorAbierto((v) => !v)}>
             {revisorAbierto ? 'Cerrar el modo revisor' : 'Modo revisor'}
           </button>
-          <span className="ml-3 text-tinta-suave">Para comprobar las reglas por dentro.</span>
+          <span className="text-tinta-suave">Para comprobar las reglas por dentro.</span>
         </div>
         {revisorAbierto && <Revisor academia={academia} />}
       </div>
@@ -43,11 +43,14 @@ export function Pie({ academia }: { academia: Academia }) {
 }
 
 function CopiaDatos({ academia }: { academia: Academia }) {
-  const [estadoCopia, setEstadoCopia] = useState<{ tipo: 'ok' | 'error'; texto: string; motivos?: string[] } | null>(null);
+  const [estadoCopia, setEstadoCopia] = useState<{ tipo: 'ok' | 'info' | 'error'; texto: string; motivos?: string[] } | null>(null);
+  // Copia válida pendiente de confirmar: restaurar sustituye todo, igual que restablecer.
+  const [pendiente, setPendiente] = useState<{ contenido: string; n: number; exportada: string | null } | null>(null);
   const [texto, setTexto] = useState('');
   const [verTexto, setVerTexto] = useState(false);
   const archivo = useRef<HTMLInputElement>(null);
   const json = () => exportarCopia(academia.estado, academia.ctx.ahora());
+  const inscripciones = (n: number) => `${n} ${n === 1 ? 'inscripción' : 'inscripciones'}`;
 
   async function copiar() {
     try {
@@ -56,7 +59,8 @@ function CopiaDatos({ academia }: { academia: Academia }) {
     } catch {
       setTexto(json());
       setVerTexto(true);
-      setEstadoCopia({ tipo: 'error', texto: 'No hemos podido usar el portapapeles: copia el texto del recuadro.' });
+      setEstadoCopia({ tipo: 'info', texto: 'Este navegador no deja copiar directamente: selecciona el texto del recuadro y cópialo.' });
+      requestAnimationFrame(() => (document.getElementById('copia-texto') as HTMLTextAreaElement | null)?.select());
     }
   }
   function descargar() {
@@ -70,10 +74,26 @@ function CopiaDatos({ academia }: { academia: Academia }) {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     setEstadoCopia({ tipo: 'ok', texto: 'Descarga iniciada.' });
   }
+  // Primero se valida; si la copia es buena, se pide confirmación antes de sustituir nada.
   function restaurar(contenido: string) {
-    const r = academia.restaurarCopia(contenido);
+    const v = restaurarCopia(contenido);
+    if (!v.ok) {
+      setPendiente(null);
+      setEstadoCopia({ tipo: 'error', texto: 'No se ha restaurado nada. La copia tiene estos problemas:', motivos: v.motivos });
+      return;
+    }
+    let exportada: string | null = null;
+    try { exportada = String(JSON.parse(contenido).exportada ?? '') || null; } catch { /* ya validado */ }
+    setEstadoCopia(null);
+    setPendiente({ contenido, n: v.estado.inscripciones.length, exportada });
+    requestAnimationFrame(() => document.getElementById('copia-confirmar')?.focus());
+  }
+  function confirmarRestaurar() {
+    if (!pendiente) return;
+    const r = academia.restaurarCopia(pendiente.contenido);
+    setPendiente(null);
     if (r.ok) {
-      setEstadoCopia({ tipo: 'ok', texto: `Copia restaurada: ${r.estado.inscripciones.length} inscripciones.` });
+      setEstadoCopia({ tipo: 'ok', texto: `Copia restaurada: ${inscripciones(r.estado.inscripciones.length)}.` });
       setTexto('');
     } else setEstadoCopia({ tipo: 'error', texto: 'No se ha restaurado nada. La copia tiene estos problemas:', motivos: r.motivos });
   }
@@ -102,14 +122,31 @@ function CopiaDatos({ academia }: { academia: Academia }) {
         <div id="copia-texto-bloque" className="mt-4">
           <label htmlFor="copia-texto" className="etiqueta">Texto de la copia (JSON)</label>
           <textarea id="copia-texto" className="campo num h-40 font-mono text-[0.875rem]" value={texto} onChange={(e) => setTexto(e.target.value)} spellCheck={false} />
-          <button type="button" className="btn btn-primario mt-3" onClick={() => restaurar(texto)} disabled={!texto.trim()}>Restaurar este texto</button>
+          <button type="button" className="btn btn-secundario mt-3" onClick={() => restaurar(texto)} disabled={!texto.trim()}>Restaurar este texto</button>
+        </div>
+      )}
+      {pendiente && (
+        <div className="mt-4 border-2 border-error bg-error-fondo p-4" role="group" aria-labelledby="copia-confirmar"
+          onKeyDown={(e) => e.key === 'Escape' && setPendiente(null)}>
+          <p id="copia-confirmar" tabIndex={-1} className="flex items-start gap-2 font-bold">
+            <IconoAlerta className="mt-0.5 shrink-0 text-error" />
+            La copia es válida: {inscripciones(pendiente.n)}{pendiente.exportada ? `, exportada el ${fechaCorta(pendiente.exportada)}` : ''}.
+            Sustituirá lo que hay ahora ({inscripciones(academia.estado.inscripciones.length)}). No se puede deshacer.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-3">
+            <button type="button" className="btn btn-secundario" onClick={() => setPendiente(null)}>No, dejarlo como está</button>
+            <button type="button" className="btn btn-peligro" onClick={confirmarRestaurar}>Sí, restaurar la copia</button>
+          </div>
         </div>
       )}
       <div aria-live="polite" className="mt-3">
         {estadoCopia && (
           <div role={estadoCopia.tipo === 'error' ? 'alert' : 'status'} data-copia={estadoCopia.tipo}
-            className={`border-2 p-3 ${estadoCopia.tipo === 'ok' ? 'border-ok bg-ok-fondo' : 'border-error bg-error-fondo'}`}>
-            <p className="flex items-start gap-2 font-bold">{estadoCopia.tipo === 'ok' ? <IconoCheck className="mt-0.5 shrink-0" /> : <IconoAlerta className="mt-0.5 shrink-0 text-error" />}{estadoCopia.texto}</p>
+            className={`border-2 p-3 ${estadoCopia.tipo === 'ok' ? 'border-ok bg-ok-fondo' : estadoCopia.tipo === 'info' ? 'border-tinta bg-papel' : 'border-error bg-error-fondo'}`}>
+            <p className="flex items-start gap-2 font-bold">
+              {estadoCopia.tipo === 'ok' ? <IconoCheck className="mt-0.5 shrink-0" /> : estadoCopia.tipo === 'info' ? <IconoInfo className="mt-0.5 shrink-0" /> : <IconoAlerta className="mt-0.5 shrink-0 text-error" />}
+              {estadoCopia.texto}
+            </p>
             {estadoCopia.motivos && (
               <ul className="mt-2 max-h-48 list-disc overflow-auto pl-6 text-[0.95rem]">
                 {estadoCopia.motivos.slice(0, 20).map((m) => <li key={m}>{m}</li>)}

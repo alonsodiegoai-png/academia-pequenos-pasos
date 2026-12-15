@@ -7,7 +7,7 @@ const ENLACES = [
   ['#mis-inscripciones', 'Mis inscripciones'],
 ];
 
-export function Cabecera() {
+export function Cabecera({ children }: { children?: React.ReactNode }) {
   const ref = useRef<HTMLElement>(null);
   // Publica la altura real de la cabecera fija para las anclas y los títulos pegajosos.
   useEffect(() => {
@@ -47,6 +47,7 @@ export function Cabecera() {
         {/* Indica que la fila de enlaces sigue a la derecha. */}
         <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-papel to-transparent" />
       </nav>
+      {children}
     </header>
   );
 }
