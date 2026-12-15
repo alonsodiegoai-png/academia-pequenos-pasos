@@ -260,7 +260,7 @@ export function Inscripcion({ academia, grupoPedido, onVerInscripcion }: Props) 
             <dl className="mt-4 border-t-2 border-tinta">
               <Fila etiqueta="Grupo" campo="grupoId" onCambiar={volverACampo}>
                 <Rotulo grupoId={datos.grupoId} plazas={estadoPlazas(estado, datos.grupoId)}>{tallerDeGrupo(datos.grupoId).nombre}</Rotulo>
-                <span className="num block">{etiquetaDias(grupoPorId(datos.grupoId)!)}, {grupoPorId(datos.grupoId)!.inicio}–{grupoPorId(datos.grupoId)!.fin} · <span className="whitespace-nowrap">{formatoPrecio(tallerDeGrupo(datos.grupoId).precioMensual)}</span></span>
+                <span className="num block">{etiquetaDias(grupoPorId(datos.grupoId)!)}, <span className="whitespace-nowrap">{grupoPorId(datos.grupoId)!.inicio}–{grupoPorId(datos.grupoId)!.fin}</span> · <span className="whitespace-nowrap">{formatoPrecio(tallerDeGrupo(datos.grupoId).precioMensual)}</span></span>
               </Fila>
               <Fila etiqueta="Niño o niña" campo="alumnoNombre" onCambiar={volverACampo}>{datos.alumnoNombre.trim()}</Fila>
               <Fila etiqueta="Edad" campo="edad" onCambiar={volverACampo}>{datos.edad.trim()} años</Fila>
@@ -330,6 +330,7 @@ function CampoTexto({ campo, etiqueta, valor, error, ayuda, onChange, onBlur, ti
     <div className="mb-5">
       <label htmlFor={id} className="etiqueta">{etiqueta}</label>
       <input id={id} type={tipo} className={`campo ${ancho}`} value={valor} inputMode={inputMode} autoComplete={autoComplete}
+        maxLength={tipo === 'email' ? 254 : 80}
         aria-invalid={error ? true : undefined} aria-describedby={describe}
         onChange={(e) => onChange(e.target.value)} onBlur={onBlur} />
       {ayuda && <p id={`${id}-ayuda`} className="ayuda">{ayuda}</p>}

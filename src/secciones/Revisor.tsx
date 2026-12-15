@@ -29,6 +29,10 @@ export function Revisor({ academia }: { academia: Academia }) {
         <Resumen academia={academia} />
         <Historial academia={academia} />
         <Restablecer academia={academia} />
+        <p className="max-w-[65ch] text-[0.95rem] text-tinta-suave">
+          Claves de almacenamiento: <code>pequenos-pasos:v2</code> (datos), <code>pequenos-pasos:v2:respaldo</code> (copia literal de datos dañados),
+          {' '}<code>pequenos-pasos:v1</code> (formato antiguo, se migra) y <code>pequenos-pasos:prueba</code> (comprobación de almacenamiento).
+        </p>
       </div>
     </div>
   );

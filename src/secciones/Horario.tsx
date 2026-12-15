@@ -76,7 +76,7 @@ export function Horario({ estado, ctx, grupoElegido, onElegir }: Props) {
         <div className="mt-6 grid gap-x-6 gap-y-6 sm:grid-cols-2 lg:hidden">
           {DIAS.map((d) => (
             <div key={d}>
-              <h2 className="sticky top-[var(--alto-cabecera,6.75rem)] z-10 border-b-[3px] border-tinta bg-papel pb-1 pt-1 font-bold uppercase tracking-wide">{NOMBRE_DIA[d]}</h2>
+              <h2 className="sticky top-[var(--alto-cabecera,6.75rem)] z-10 [@media(max-height:500px)]:top-0 border-b-[3px] border-tinta bg-papel pb-1 pt-1 font-bold uppercase tracking-wide">{NOMBRE_DIA[d]}</h2>
               <ul className="mt-1 divide-y divide-filete">
                 {delDia(d).map((g) => (
                   <li key={g.id}>

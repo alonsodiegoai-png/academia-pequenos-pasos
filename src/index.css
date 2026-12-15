@@ -1,4 +1,13 @@
 @import 'tailwindcss';
+/* Atkinson Hyperlegible incrustada (solo woff2, subconjunto latino): ninguna petición de red. */
+@font-face {
+  font-family: 'Atkinson Hyperlegible'; font-style: normal; font-weight: 400; font-display: swap;
+  src: url('../node_modules/@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible'; font-style: normal; font-weight: 700; font-display: swap;
+  src: url('../node_modules/@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-700-normal.woff2') format('woff2');
+}
 
 @theme {
   --font-sans: 'Atkinson Hyperlegible', ui-sans-serif, system-ui, sans-serif;
@@ -8,6 +17,12 @@
   --color-papel-2: #f3f5f8;
   --color-filete: #d5d9e0;
   --color-error: #b3261e;
+  --color-error-hover: #8f1e18;
+  --color-tinta-hover: #3a3a3a;
+  --color-fluor-robotica: #ffb15c;
+  --color-fluor-ingles: #9fd3ff;
+  --color-fluor-teatro: #ffa3d6;
+  --color-fluor-ajedrez: #8fe39a;
   --color-error-fondo: #fdeceb;
   --color-aviso-fondo: #fff4c2;
   --color-ok: #1d6b2a;
@@ -16,10 +31,10 @@
 }
 
 /* Un fluorescente por taller (solo de fondo detrás de tinta) y una tinta oscura del mismo tono. */
-[data-taller='robotica'] { --fluor: #ffb15c; --fluor-suave: #ffe2c2; --fluor-tinta: #8a3b00; }
-[data-taller='ingles'] { --fluor: #9fd3ff; --fluor-suave: #dcefff; --fluor-tinta: #0b4f8a; }
-[data-taller='teatro'] { --fluor: #ffa3d6; --fluor-suave: #ffdcef; --fluor-tinta: #8c1d5c; }
-[data-taller='ajedrez'] { --fluor: #8fe39a; --fluor-suave: #d6f5da; --fluor-tinta: #1d6b2a; }
+[data-taller='robotica'] { --fluor: var(--color-fluor-robotica); --fluor-suave: #ffe2c2; --fluor-tinta: #8a3b00; }
+[data-taller='ingles'] { --fluor: var(--color-fluor-ingles); --fluor-suave: #dcefff; --fluor-tinta: #0b4f8a; }
+[data-taller='teatro'] { --fluor: var(--color-fluor-teatro); --fluor-suave: #ffdcef; --fluor-tinta: #8c1d5c; }
+[data-taller='ajedrez'] { --fluor: var(--color-fluor-ajedrez); --fluor-suave: #d6f5da; --fluor-tinta: #1d6b2a; }
 
 @layer base {
   html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
@@ -35,6 +50,8 @@
   [id] { scroll-margin-top: calc(var(--alto-cabecera, 6.75rem) + 0.75rem); }
   .num { font-variant-numeric: tabular-nums; }
   p, li, dd { text-wrap: pretty; }
+  /* Un nombre o comentario sin espacios no debe ensanchar la página. */
+  p, li, dd, dt, td, th, legend { overflow-wrap: anywhere; }
   ::placeholder { color: var(--color-tinta-suave); opacity: 1; }
 }
 
@@ -43,9 +60,9 @@
     @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-[3px] border-2 border-tinta px-4 py-2 font-bold leading-tight transition-colors duration-150;
     @apply disabled:cursor-not-allowed disabled:border-filete disabled:bg-papel-2 disabled:text-tinta-suave;
   }
-  .btn-primario { @apply bg-tinta text-papel hover:bg-[#3a3a3a]; }
+  .btn-primario { @apply bg-tinta text-papel hover:bg-tinta-hover; }
   .btn-secundario { @apply bg-papel text-tinta hover:bg-papel-2; }
-  .btn-peligro { @apply border-error bg-error text-papel hover:bg-[#8f1e18]; }
+  .btn-peligro { @apply border-error bg-error text-papel hover:bg-error-hover; }
   .btn-texto { @apply inline-flex min-h-11 items-center gap-1 px-1 font-bold underline decoration-2 hover:decoration-4; }
 
   .campo { @apply block w-full min-h-11 rounded-[3px] border-2 border-tinta bg-papel px-3 py-2 text-tinta; }

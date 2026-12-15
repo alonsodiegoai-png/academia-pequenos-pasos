@@ -39,7 +39,7 @@ describe('carga', () => {
       const a = adaptadorMemoria({ [CLAVE]: texto });
       const c = cargar(a, ctxFijo());
       expect(c.origen).toBe('respaldo');
-      expect(c.avisos.join(' ')).toMatch(/respaldo/);
+      expect(c.avisos.join(' ')).toMatch(/apartado una copia/);
       expect(c.estado).toEqual(crearSemilla());
       expect(a.leer(CLAVE_RESPALDO)).toBe(texto);
       expect(a.leer(CLAVE)).toBe(texto);
@@ -152,5 +152,19 @@ describe('detección de almacenamiento', () => {
     aplicarComando(a, c.estado, { tipo: 'confirmar', id: 'a', borrador: borrador() }, ctx);
     restablecerSemilla(a);
     expect(s.m.get(CLAVE)).toBeTruthy();
+  });
+});
+
+import { MENSAJE_ALMACEN_LLENO } from './almacen';
+describe('almacenamiento lleno', () => {
+  it('explica que falta espacio y no cambia nada', () => {
+    const base = adaptadorMemoria();
+    const estado = crearSemilla();
+    base.escribir(CLAVE, JSON.stringify(estado));
+    const lleno = { ...base, escribir: () => { throw new DOMException('lleno', 'QuotaExceededError'); } };
+    const r = aplicarComando(lleno, estado, { tipo: 'confirmar', id: 'q1', borrador: borrador({ grupoId: 'rob-mj' }) }, ctxFijo());
+    expect(r.resultado.ok).toBe(false);
+    if (!r.resultado.ok) expect(r.resultado.mensaje).toBe(MENSAJE_ALMACEN_LLENO);
+    expect(base.leer(CLAVE)).toBe(JSON.stringify(estado));
   });
 });

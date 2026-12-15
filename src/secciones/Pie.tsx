@@ -72,7 +72,14 @@ function CopiaDatos({ academia }: { academia: Academia }) {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setEstadoCopia({ tipo: 'ok', texto: 'Descarga iniciada.' });
+    // Dentro de un iframe con sandbox la descarga puede bloquearse sin aviso: no prometemos nada.
+    let enMarco = true;
+    try { enMarco = window.top !== window.self; } catch { /* origen distinto: estamos en un marco */ }
+    if (enMarco) {
+      setTexto(json());
+      setVerTexto(true);
+      setEstadoCopia({ tipo: 'info', texto: 'Si no ves la descarga, copia el texto del recuadro: es la misma copia.' });
+    } else setEstadoCopia({ tipo: 'ok', texto: 'Descarga iniciada.' });
   }
   // Primero se valida; si la copia es buena, se pide confirmación antes de sustituir nada.
   function restaurar(contenido: string) {

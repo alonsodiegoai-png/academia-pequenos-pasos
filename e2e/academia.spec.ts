@@ -80,6 +80,19 @@ test('una edad de 8.5 sigue marcada como error después de editarla', async ({ p
   await expect(page.getByRole('heading', { name: 'Revisa tu inscripción' })).toHaveCount(0);
 });
 
+test('nombres y comentarios largos sin espacios no ensanchan la página', async ({ page }) => {
+  await page.goto('./');
+  await elegirEnHorario(page, 'tea-s');
+  const largo = 'Maximilianoalejandrodelossantos'.repeat(4);
+  await rellenar(page, { alumno: largo, edad: '9', tutor: largo, email: `${'a'.repeat(60)}@example.com` });
+  await page.getByLabel('Comentario para el profesorado (opcional)').fill('x'.repeat(300));
+  await page.getByRole('button', { name: 'Revisar inscripción' }).click();
+  await page.getByRole('button', { name: 'Confirmar inscripción' }).click();
+  await page.getByRole('button', { name: 'Ver en Mis inscripciones' }).click();
+  await expect(page.locator('#mis-inscripciones li[data-codigo="I-0020"]')).toBeVisible();
+  // El desbordamiento lo comprueba afterEach.
+});
+
 test('lista de espera: tercer puesto en el Ajedrez del miércoles', async ({ page }) => {
   await page.goto('./');
   await elegirEnHorario(page, 'aje-x');

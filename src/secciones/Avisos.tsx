@@ -12,7 +12,7 @@ export function Avisos({ avisos, cerrar }: { avisos: Aviso[]; cerrar: (id: TipoA
               {grave ? <IconoAlerta className="mt-0.5 shrink-0" /> : <IconoInfo className="mt-0.5 shrink-0" />}
               <p className="flex-1">{a.texto}</p>
               {a.id !== 'sin_almacenamiento' && (
-                <button type="button" className="btn-texto -my-2 shrink-0" onClick={() => cerrar(a.id)}>
+                <button type="button" className="btn-texto -my-2 min-w-11 shrink-0 justify-center" onClick={() => cerrar(a.id)}>
                   <IconoCruz /> <span className="sr-only">Cerrar aviso</span>
                 </button>
               )}

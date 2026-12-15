@@ -61,12 +61,13 @@ export interface Carga {
   avisos: string[];
 }
 
-function intentarEscribir(a: Adaptador, clave: string, valor: string): boolean {
+/** Escribe y devuelve null si ha ido bien, o el mensaje que debe ver la familia. */
+function intentarEscribir(a: Adaptador, clave: string, valor: string): string | null {
   try {
     a.escribir(clave, valor);
-    return true;
-  } catch {
-    return false;
+    return null;
+  } catch (e) {
+    return e instanceof Error && e.name === 'QuotaExceededError' ? MENSAJE_ALMACEN_LLENO : MENSAJE_FALLO_GUARDADO;
   }
 }
 
@@ -83,7 +84,7 @@ export function leerGuardado(a: Adaptador): EstadoDatos | null {
 }
 
 const AVISO_RESPALDO =
-  'Los datos guardados estaban dañados. Hemos guardado una copia tal cual en «pequenos-pasos:v2:respaldo» y te mostramos los datos de ejemplo. No se sobrescribirá nada hasta que hagas un cambio.';
+  'No hemos podido leer tus datos guardados. Hemos apartado una copia por si se pueden recuperar y te enseñamos los datos de ejemplo. Si haces un cambio, partirás de estos datos.';
 
 export function cargar(a: Adaptador, ctx: Contexto): Carga {
   const texto = a.leer(CLAVE);
@@ -124,6 +125,8 @@ export interface Aplicacion {
 
 export const MENSAJE_FALLO_GUARDADO =
   'No hemos podido guardar. No se ha cambiado nada y tus datos siguen aquí: inténtalo otra vez.';
+export const MENSAJE_ALMACEN_LLENO =
+  'El navegador no tiene espacio para guardar. No se ha cambiado nada: descarga una copia de los datos y libera espacio.';
 
 /** Relee lo guardado, ejecuta y escribe. Si la escritura falla, devuelve el estado de partida. */
 export function aplicarComando(a: Adaptador, mostrado: EstadoDatos, comando: Comando, ctx: Contexto): Aplicacion {
@@ -131,19 +134,21 @@ export function aplicarComando(a: Adaptador, mostrado: EstadoDatos, comando: Com
   const resultado = ejecutar(base, comando, ctx);
   if (!resultado.ok) return { resultado, estado: base };
   if (resultado.repetido) return { resultado, estado: resultado.estado };
-  if (!intentarEscribir(a, CLAVE, JSON.stringify(resultado.estado)))
-    return { resultado: { ok: false, codigo: 'guardado_fallido', mensaje: MENSAJE_FALLO_GUARDADO }, estado: base };
+  const fallo = intentarEscribir(a, CLAVE, JSON.stringify(resultado.estado));
+  if (fallo) return { resultado: { ok: false, codigo: 'guardado_fallido', mensaje: fallo }, estado: base };
   return { resultado, estado: resultado.estado };
 }
 
 export function restaurar(a: Adaptador, texto: string): { ok: true; estado: EstadoDatos } | { ok: false; motivos: string[] } {
   const r = restaurarCopia(texto);
   if (!r.ok) return r;
-  if (!intentarEscribir(a, CLAVE, JSON.stringify(r.estado))) return { ok: false, motivos: [MENSAJE_FALLO_GUARDADO] };
+  const fallo = intentarEscribir(a, CLAVE, JSON.stringify(r.estado));
+  if (fallo) return { ok: false, motivos: [fallo] };
   return r;
 }
 
 export function restablecerSemilla(a: Adaptador): { ok: true; estado: EstadoDatos } | { ok: false; motivos: string[] } {
   const s = crearSemilla();
-  return intentarEscribir(a, CLAVE, JSON.stringify(s)) ? { ok: true, estado: s } : { ok: false, motivos: [MENSAJE_FALLO_GUARDADO] };
+  const fallo = intentarEscribir(a, CLAVE, JSON.stringify(s));
+  return fallo ? { ok: false, motivos: [fallo] } : { ok: true, estado: s };
 }

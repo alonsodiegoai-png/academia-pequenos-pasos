@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Academia } from '../app/useAcademia';
 import { nuevoId } from '../app/contexto';
 import { CATALOGO, DIAS, NOMBRE_DIA, etiquetaDias, grupoPorId, nombreGrupo, tallerDeGrupo } from '../domain/catalogo';
-import { fechaCorta } from '../domain/fechas';
+import { fechaCorta, fechaLocal } from '../domain/fechas';
 import { plazasLibres, puestoEspera } from '../domain/calculos';
 import { nombresVigentes } from '../domain/historial';
 import type { Inscripcion } from '../domain/tipos';
@@ -98,8 +98,7 @@ function ultimoCambio(academia: Academia, ins: Inscripcion): string | null {
   const ev = [...academia.estado.eventos].reverse()
     .find((e) => e.inscripcionId === ins.id && (e.tipo === 'promovida' || e.tipo === 'cancelada' || e.tipo === 'cambio_grupo'));
   if (!ev) return null;
-  // shortcut: fecha del instante en UTC; puede salir un día antes cerca de medianoche.
-  const dia = fechaCorta(ev.fecha);
+  const dia = fechaCorta(fechaLocal(new Date(ev.fecha)));
   if (ev.tipo === 'promovida') return `Salió de la lista de espera y tiene plaza desde el ${dia}.`;
   if (ev.tipo === 'cancelada') return `Cancelada el ${dia}.`;
   return `Cambió de grupo el ${dia}.`;
@@ -176,7 +175,7 @@ function Tarjeta({ ins, academia, hecho, onHecho }: { ins: Inscripcion; academia
           <IconoCheck className="mt-0.5 shrink-0" />{hecho.texto}
         </p>
       )}
-      <div className="grid gap-4 px-4 py-4 sm:grid-cols-[1fr_auto]">
+      <div className="grid gap-4 px-4 py-4 sm:grid-cols-[minmax(0,1fr)_auto]">
         <div>
           {/* El trazo aquí no habla de plazas: solo marca el taller. */}
           <p className={`text-[1.125rem] font-bold ${ins.estado === 'cancelada' ? 'text-tinta-suave' : ''}`}>
@@ -184,7 +183,7 @@ function Tarjeta({ ins, academia, hecho, onHecho }: { ins: Inscripcion; academia
           </p>
           <p className="num mt-1">{etiquetaDias(grupo)}, {grupo.inicio}–{grupo.fin}</p>
           {cambio && <p className="mt-1 text-[0.95rem] text-tinta-suave">{cambio}</p>}
-          <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[0.95rem]">
+          <dl className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-[0.95rem]">
             <dt className="font-bold">Alumno/a</dt><dd>{nombres.alumno}, {ins.alumno.edad} años</dd>
             <dt className="font-bold">Tutor/a</dt><dd>{nombres.tutor}</dd>
             <dt className="font-bold">Email</dt><dd className="break-all">{ins.tutor.email}</dd>
