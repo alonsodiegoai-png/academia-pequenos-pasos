@@ -1,3 +1,5 @@
+import { useEffect, useRef } from 'react';
+
 const ENLACES = [
   ['#horario', 'Horario'],
   ['#talleres', 'Talleres'],
@@ -6,8 +8,17 @@ const ENLACES = [
 ];
 
 export function Cabecera() {
+  const ref = useRef<HTMLElement>(null);
+  // Publica la altura real de la cabecera fija para las anclas y los títulos pegajosos.
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => document.documentElement.style.setProperty('--alto-cabecera', `${el.offsetHeight}px`));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   return (
-    <header className="sticky top-0 z-20 border-b-[3px] border-tinta bg-papel">
+    <header ref={ref} className="sticky top-0 z-20 border-b-[3px] border-tinta bg-papel">
       <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2 sm:px-6">
         <a href="#horario" className="flex min-h-11 shrink-0 items-center gap-2 font-bold leading-tight no-underline">
           <Marca />
@@ -25,14 +36,16 @@ export function Cabecera() {
         </nav>
         <a href="#inscripcion" className="btn btn-primario ml-auto shrink-0 no-underline md:ml-2">Inscribirme</a>
       </div>
-      <nav aria-label="Secciones" className="border-t border-filete md:hidden">
-        <ul className="mx-auto flex max-w-6xl overflow-x-auto px-2">
+      <nav aria-label="Secciones" className="relative border-t border-filete md:hidden">
+        <ul className="mx-auto flex max-w-6xl overflow-x-auto px-2 pr-8 [scrollbar-width:none]">
           {ENLACES.map(([href, texto]) => (
             <li key={href} className="shrink-0">
               <a href={href} className="inline-flex min-h-11 items-center px-3 text-[0.95rem] font-bold no-underline">{texto}</a>
             </li>
           ))}
         </ul>
+        {/* Indica que la fila de enlaces sigue a la derecha. */}
+        <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-papel to-transparent" />
       </nav>
     </header>
   );

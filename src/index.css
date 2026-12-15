@@ -32,7 +32,7 @@
   :focus-visible { outline: 3px solid var(--color-tinta); outline-offset: 3px; border-radius: 2px; }
   input, select, textarea { caret-color: var(--color-tinta); }
   a { text-underline-offset: 0.2em; }
-  [id] { scroll-margin-top: 5.5rem; }
+  [id] { scroll-margin-top: calc(var(--alto-cabecera, 6.75rem) + 0.75rem); }
   .num { font-variant-numeric: tabular-nums; }
 }
 

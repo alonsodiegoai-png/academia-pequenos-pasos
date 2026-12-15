@@ -17,3 +17,13 @@ describe('plazo con fecha local', () => {
     expect(dentroDePlazo(new Date(2026, 7, 31, 23, 59))).toBe(false);
   });
 });
+
+import { fechaLarga, momentoPlazo } from './fechas';
+describe('textos de plazo', () => {
+  it('escribe la fecha larga y distingue antes y después', () => {
+    expect(fechaLarga('2027-06-15')).toBe('15 de junio de 2027');
+    expect(momentoPlazo(new Date(2026, 7, 31))).toBe('antes');
+    expect(momentoPlazo(new Date(2027, 5, 15))).toBe('abierto');
+    expect(momentoPlazo(new Date(2027, 5, 16))).toBe('despues');
+  });
+});
