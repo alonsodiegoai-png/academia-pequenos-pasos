@@ -1,1 +1,73 @@
 @import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Atkinson Hyperlegible', ui-sans-serif, system-ui, sans-serif;
+  --color-tinta: #1b1b1b;
+  --color-tinta-suave: #4a4f57;
+  --color-papel: #ffffff;
+  --color-papel-2: #f3f5f8;
+  --color-filete: #d5d9e0;
+  --color-error: #b3261e;
+  --color-error-fondo: #fdeceb;
+  --color-aviso-fondo: #fff4c2;
+  --color-ok: #1d6b2a;
+  --color-ok-fondo: #e6f6e8;
+  --color-seleccion: #ffe45c;
+}
+
+/* Un fluorescente por taller (solo de fondo detrás de tinta) y una tinta oscura del mismo tono. */
+[data-taller='robotica'] { --fluor: #ffb15c; --fluor-suave: #ffe2c2; --fluor-tinta: #8a3b00; }
+[data-taller='ingles'] { --fluor: #9fd3ff; --fluor-suave: #dcefff; --fluor-tinta: #0b4f8a; }
+[data-taller='teatro'] { --fluor: #ffa3d6; --fluor-suave: #ffdcef; --fluor-tinta: #8c1d5c; }
+[data-taller='ajedrez'] { --fluor: #8fe39a; --fluor-suave: #d6f5da; --fluor-tinta: #1d6b2a; }
+
+@layer base {
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  }
+  body { @apply bg-papel text-tinta font-sans antialiased; font-size: 1.0625rem; line-height: 1.5; }
+  ::selection { background: var(--color-seleccion); color: var(--color-tinta); }
+  :focus-visible { outline: 3px solid var(--color-tinta); outline-offset: 3px; border-radius: 2px; }
+  input, select, textarea { caret-color: var(--color-tinta); }
+  a { text-underline-offset: 0.2em; }
+  [id] { scroll-margin-top: 5.5rem; }
+  .num { font-variant-numeric: tabular-nums; }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-[3px] border-2 border-tinta px-4 py-2 font-bold leading-tight transition-colors duration-150;
+    @apply disabled:cursor-not-allowed disabled:border-filete disabled:bg-papel-2 disabled:text-tinta-suave;
+  }
+  .btn-primario { @apply bg-tinta text-papel hover:bg-[#3a3a3a]; }
+  .btn-secundario { @apply bg-papel text-tinta hover:bg-papel-2; }
+  .btn-peligro { @apply border-error bg-error text-papel hover:bg-[#8f1e18]; }
+  .btn-texto { @apply inline-flex min-h-11 items-center gap-1 px-1 font-bold underline decoration-2 hover:decoration-4; }
+
+  .campo { @apply block w-full min-h-11 rounded-[3px] border-2 border-tinta bg-papel px-3 py-2 text-tinta; }
+  .campo[aria-invalid='true'] { @apply border-error bg-error-fondo; }
+  .etiqueta { @apply mb-1 block font-bold; }
+  .ayuda { @apply mt-1 text-[0.95rem] text-tinta-suave; }
+  .error-campo { @apply mt-1 flex items-start gap-1 font-bold text-error; }
+
+  /* El gesto propio: el trazo del fluorescente dice el estado de plazas. */
+  .rotulo {
+    @apply font-bold;
+    padding: 0 0.2em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    border-radius: 2px 5px 3px 6px;
+    background: linear-gradient(to bottom, transparent 6%, var(--fluor) 6%, var(--fluor) 94%, transparent 94%);
+  }
+  .rotulo[data-plazas='ultimas'] {
+    background: linear-gradient(to bottom, transparent 52%, var(--fluor) 52%, var(--fluor) 96%, transparent 96%);
+  }
+  .rotulo[data-plazas='completo'] {
+    background: linear-gradient(to bottom, transparent 6%, var(--fluor-suave) 6%, var(--fluor-suave) 94%, transparent 94%);
+    text-decoration: line-through;
+    text-decoration-thickness: 3px;
+    text-decoration-color: var(--color-tinta);
+  }
+}
