@@ -1,0 +1,518 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-15T14:42:30.289Z",
+  "title": "Design System: Academia Pequeños Pasos",
+  "extensions": {
+    "colorMeta": {
+      "tinta": {
+        "role": "primary",
+        "displayName": "Tinta",
+        "canonical": "#1b1b1b",
+        "tonalRamp": [
+          "oklch(15% 0 89.9)",
+          "oklch(26% 0 89.9)",
+          "oklch(38% 0 89.9)",
+          "oklch(50% 0 89.9)",
+          "oklch(62% 0 89.9)",
+          "oklch(74% 0 89.9)",
+          "oklch(85% 0 89.9)",
+          "oklch(95% 0 89.9)"
+        ]
+      },
+      "tinta-hover": {
+        "role": "primary",
+        "displayName": "Tinta gastada",
+        "canonical": "#3a3a3a",
+        "tonalRamp": [
+          "oklch(15% 0 89.9)",
+          "oklch(26% 0 89.9)",
+          "oklch(38% 0 89.9)",
+          "oklch(50% 0 89.9)",
+          "oklch(62% 0 89.9)",
+          "oklch(74% 0 89.9)",
+          "oklch(85% 0 89.9)",
+          "oklch(95% 0 89.9)"
+        ]
+      },
+      "tinta-suave": {
+        "role": "primary",
+        "displayName": "Tinta suave",
+        "canonical": "#4a4f57",
+        "tonalRamp": [
+          "oklch(15% 0.005 259.8)",
+          "oklch(26% 0.009 259.8)",
+          "oklch(38% 0.013 259.8)",
+          "oklch(50% 0.015 259.8)",
+          "oklch(62% 0.015 259.8)",
+          "oklch(74% 0.012 259.8)",
+          "oklch(85% 0.008 259.8)",
+          "oklch(95% 0.005 259.8)"
+        ]
+      },
+      "papel": {
+        "role": "neutral",
+        "displayName": "Papel",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0 89.9)",
+          "oklch(26% 0 89.9)",
+          "oklch(38% 0 89.9)",
+          "oklch(50% 0 89.9)",
+          "oklch(62% 0 89.9)",
+          "oklch(74% 0 89.9)",
+          "oklch(85% 0 89.9)",
+          "oklch(95% 0 89.9)"
+        ]
+      },
+      "papel-2": {
+        "role": "neutral",
+        "displayName": "Papel frío",
+        "canonical": "#f3f5f8",
+        "tonalRamp": [
+          "oklch(15% 0.002 258.3)",
+          "oklch(26% 0.003 258.3)",
+          "oklch(38% 0.004 258.3)",
+          "oklch(50% 0.005 258.3)",
+          "oklch(62% 0.005 258.3)",
+          "oklch(74% 0.004 258.3)",
+          "oklch(85% 0.003 258.3)",
+          "oklch(95% 0.002 258.3)"
+        ]
+      },
+      "filete": {
+        "role": "neutral",
+        "displayName": "Filete",
+        "canonical": "#d5d9e0",
+        "tonalRamp": [
+          "oklch(15% 0.004 261.8)",
+          "oklch(26% 0.006 261.8)",
+          "oklch(38% 0.009 261.8)",
+          "oklch(50% 0.011 261.8)",
+          "oklch(62% 0.011 261.8)",
+          "oklch(74% 0.008 261.8)",
+          "oklch(85% 0.006 261.8)",
+          "oklch(95% 0.004 261.8)"
+        ]
+      },
+      "fluor-robotica": {
+        "role": "secondary",
+        "displayName": "Fluorescente Robótica",
+        "canonical": "#ff9a2e",
+        "tonalRamp": [
+          "oklch(15% 0.048 66.2)",
+          "oklch(26% 0.08 66.2)",
+          "oklch(38% 0.115 66.2)",
+          "oklch(50% 0.136 66.2)",
+          "oklch(62% 0.136 66.2)",
+          "oklch(74% 0.109 66.2)",
+          "oklch(85% 0.077 66.2)",
+          "oklch(95% 0.048 66.2)"
+        ]
+      },
+      "fluor-robotica-suave": {
+        "role": "secondary",
+        "displayName": "Robótica pálido",
+        "canonical": "#ffe1c0",
+        "tonalRamp": [
+          "oklch(15% 0.018 69.9)",
+          "oklch(26% 0.031 69.9)",
+          "oklch(38% 0.045 69.9)",
+          "oklch(50% 0.053 69.9)",
+          "oklch(62% 0.053 69.9)",
+          "oklch(74% 0.043 69.9)",
+          "oklch(85% 0.03 69.9)",
+          "oklch(95% 0.018 69.9)"
+        ]
+      },
+      "fluor-ingles": {
+        "role": "secondary",
+        "displayName": "Fluorescente Inglés",
+        "canonical": "#5cc8ff",
+        "tonalRamp": [
+          "oklch(15% 0.029 244.5)",
+          "oklch(26% 0.048 244.5)",
+          "oklch(38% 0.07 244.5)",
+          "oklch(50% 0.082 244.5)",
+          "oklch(62% 0.082 244.5)",
+          "oklch(74% 0.066 244.5)",
+          "oklch(85% 0.047 244.5)",
+          "oklch(95% 0.029 244.5)"
+        ]
+      },
+      "fluor-ingles-suave": {
+        "role": "secondary",
+        "displayName": "Inglés pálido",
+        "canonical": "#ceeeff",
+        "tonalRamp": [
+          "oklch(15% 0.01 243.4)",
+          "oklch(26% 0.017 243.4)",
+          "oklch(38% 0.025 243.4)",
+          "oklch(50% 0.03 243.4)",
+          "oklch(62% 0.03 243.4)",
+          "oklch(74% 0.024 243.4)",
+          "oklch(85% 0.017 243.4)",
+          "oklch(95% 0.01 243.4)"
+        ]
+      },
+      "fluor-teatro": {
+        "role": "secondary",
+        "displayName": "Fluorescente Teatro",
+        "canonical": "#ff6ec7",
+        "tonalRamp": [
+          "oklch(15% 0.044 345.8)",
+          "oklch(26% 0.073 345.8)",
+          "oklch(38% 0.106 345.8)",
+          "oklch(50% 0.125 345.8)",
+          "oklch(62% 0.125 345.8)",
+          "oklch(74% 0.101 345.8)",
+          "oklch(85% 0.071 345.8)",
+          "oklch(95% 0.044 345.8)"
+        ]
+      },
+      "fluor-teatro-suave": {
+        "role": "secondary",
+        "displayName": "Teatro pálido",
+        "canonical": "#ffd4ee",
+        "tonalRamp": [
+          "oklch(15% 0.016 344.1)",
+          "oklch(26% 0.027 344.1)",
+          "oklch(38% 0.039 344.1)",
+          "oklch(50% 0.046 344.1)",
+          "oklch(62% 0.046 344.1)",
+          "oklch(74% 0.037 344.1)",
+          "oklch(85% 0.026 344.1)",
+          "oklch(95% 0.016 344.1)"
+        ]
+      },
+      "fluor-ajedrez": {
+        "role": "secondary",
+        "displayName": "Fluorescente Ajedrez",
+        "canonical": "#6fe07a",
+        "tonalRamp": [
+          "oklch(15% 0.046 147.5)",
+          "oklch(26% 0.077 147.5)",
+          "oklch(38% 0.11 147.5)",
+          "oklch(50% 0.13 147.5)",
+          "oklch(62% 0.13 147.5)",
+          "oklch(74% 0.105 147.5)",
+          "oklch(85% 0.074 147.5)",
+          "oklch(95% 0.046 147.5)"
+        ]
+      },
+      "fluor-ajedrez-suave": {
+        "role": "secondary",
+        "displayName": "Ajedrez pálido",
+        "canonical": "#d4f6d7",
+        "tonalRamp": [
+          "oklch(15% 0.017 148.9)",
+          "oklch(26% 0.029 148.9)",
+          "oklch(38% 0.041 148.9)",
+          "oklch(50% 0.048 148.9)",
+          "oklch(62% 0.048 148.9)",
+          "oklch(74% 0.039 148.9)",
+          "oklch(85% 0.027 148.9)",
+          "oklch(95% 0.017 148.9)"
+        ]
+      },
+      "error": {
+        "role": "status",
+        "displayName": "Error",
+        "canonical": "#b3261e",
+        "tonalRamp": [
+          "oklch(15% 0.062 28.7)",
+          "oklch(26% 0.105 28.7)",
+          "oklch(38% 0.151 28.7)",
+          "oklch(50% 0.178 28.7)",
+          "oklch(62% 0.178 28.7)",
+          "oklch(74% 0.144 28.7)",
+          "oklch(85% 0.101 28.7)",
+          "oklch(95% 0.062 28.7)"
+        ]
+      },
+      "error-hover": {
+        "role": "status",
+        "displayName": "Error hover",
+        "canonical": "#8f1e18",
+        "tonalRamp": [
+          "oklch(15% 0.052 28.4)",
+          "oklch(26% 0.088 28.4)",
+          "oklch(38% 0.127 28.4)",
+          "oklch(50% 0.15 28.4)",
+          "oklch(62% 0.15 28.4)",
+          "oklch(74% 0.12 28.4)",
+          "oklch(85% 0.085 28.4)",
+          "oklch(95% 0.052 28.4)"
+        ]
+      },
+      "error-fondo": {
+        "role": "status",
+        "displayName": "Fondo de error",
+        "canonical": "#fdeceb",
+        "tonalRamp": [
+          "oklch(15% 0.006 21.6)",
+          "oklch(26% 0.011 21.6)",
+          "oklch(38% 0.016 21.6)",
+          "oklch(50% 0.019 21.6)",
+          "oklch(62% 0.019 21.6)",
+          "oklch(74% 0.015 21.6)",
+          "oklch(85% 0.011 21.6)",
+          "oklch(95% 0.006 21.6)"
+        ]
+      },
+      "aviso-fondo": {
+        "role": "status",
+        "displayName": "Fondo de aviso",
+        "canonical": "#fff4c2",
+        "tonalRamp": [
+          "oklch(15% 0.023 97.1)",
+          "oklch(26% 0.038 97.1)",
+          "oklch(38% 0.055 97.1)",
+          "oklch(50% 0.065 97.1)",
+          "oklch(62% 0.065 97.1)",
+          "oklch(74% 0.053 97.1)",
+          "oklch(85% 0.037 97.1)",
+          "oklch(95% 0.023 97.1)"
+        ]
+      },
+      "ok": {
+        "role": "status",
+        "displayName": "Correcto",
+        "canonical": "#1d6b2a",
+        "tonalRamp": [
+          "oklch(15% 0.043 145.9)",
+          "oklch(26% 0.073 145.9)",
+          "oklch(38% 0.105 145.9)",
+          "oklch(50% 0.124 145.9)",
+          "oklch(62% 0.124 145.9)",
+          "oklch(74% 0.1 145.9)",
+          "oklch(85% 0.07 145.9)",
+          "oklch(95% 0.043 145.9)"
+        ]
+      },
+      "ok-fondo": {
+        "role": "status",
+        "displayName": "Fondo correcto",
+        "canonical": "#e6f6e8",
+        "tonalRamp": [
+          "oklch(15% 0.009 149.1)",
+          "oklch(26% 0.015 149.1)",
+          "oklch(38% 0.021 149.1)",
+          "oklch(50% 0.025 149.1)",
+          "oklch(62% 0.025 149.1)",
+          "oklch(74% 0.02 149.1)",
+          "oklch(85% 0.014 149.1)",
+          "oklch(95% 0.009 149.1)"
+        ]
+      },
+      "seleccion": {
+        "role": "secondary",
+        "displayName": "Amarillo subrayador",
+        "canonical": "#ffe45c",
+        "tonalRamp": [
+          "oklch(15% 0.054 98)",
+          "oklch(26% 0.091 98)",
+          "oklch(38% 0.131 98)",
+          "oklch(50% 0.155 98)",
+          "oklch(62% 0.155 98)",
+          "oklch(74% 0.125 98)",
+          "oklch(85% 0.088 98)",
+          "oklch(95% 0.054 98)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Título de portada; 2rem en móvil, 2.75rem desde 640 px."
+      },
+      "headline": {
+        "displayName": "Titular de sección",
+        "purpose": "Títulos de sección; 1.75rem en móvil, 2rem desde 640 px."
+      },
+      "title": {
+        "displayName": "Título",
+        "purpose": "Nombre de taller, título de paso, bloques del pie."
+      },
+      "body": {
+        "displayName": "Cuerpo",
+        "purpose": "Texto corrido, medida 60–65ch."
+      },
+      "label": {
+        "displayName": "Etiqueta",
+        "purpose": "Metadatos del horario, ayudas, leyenda y navegación móvil; 700 o 400."
+      },
+      "codigo": {
+        "displayName": "Código",
+        "purpose": "Código I-NNNN al terminar la inscripción; 3rem en móvil, 4rem desde 640 px."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "color-150",
+        "value": "transition: color, background-color, border-color 150ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Única transición: hover de botones y grupos del horario."
+      },
+      {
+        "name": "scroll-suave",
+        "value": "scroll-behavior: smooth",
+        "purpose": "Saltos a anclas; se anula con prefers-reduced-motion."
+      },
+      {
+        "name": "movimiento-reducido",
+        "value": "transition-duration y animation-duration: 0.01ms",
+        "purpose": "Con prefers-reduced-motion: reduce se anula todo el movimiento."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "cabecera-estatica",
+        "value": "(max-height: 500px)"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botón primario",
+      "kind": "button",
+      "refersTo": "button-primario",
+      "description": "Tinta maciza; uno por zona.",
+      "html": "<button class=\"ds-btn ds-btn-primario\">Inscribirme</button>",
+      "css": ".ds-btn{font-family:'Atkinson Hyperlegible', ui-sans-serif, system-ui, sans-serif;display:inline-flex;min-height:44px;align-items:center;justify-content:center;gap:8px;border-radius:3px;border:2px solid #1b1b1b;padding:8px 16px;font-weight:700;font-size:1.0625rem;line-height:1.25;cursor:pointer;transition:background-color .15s cubic-bezier(.4,0,.2,1);} .ds-btn:focus-visible{outline:3px solid #1b1b1b;outline-offset:3px;} .ds-btn-primario{background:#1b1b1b;color:#fff;} .ds-btn-primario:hover{background:#3a3a3a;} .ds-btn-primario:active{background:#3a3a3a;}"
+    },
+    {
+      "name": "Botón secundario",
+      "kind": "button",
+      "refersTo": "button-secundario",
+      "description": "Contorno tinta para acciones repetidas.",
+      "html": "<button class=\"ds-btn ds-btn-secundario\">Elegir</button>",
+      "css": ".ds-btn{font-family:'Atkinson Hyperlegible', ui-sans-serif, system-ui, sans-serif;display:inline-flex;min-height:44px;align-items:center;justify-content:center;gap:8px;border-radius:3px;border:2px solid #1b1b1b;padding:8px 16px;font-weight:700;font-size:1.0625rem;line-height:1.25;cursor:pointer;transition:background-color .15s cubic-bezier(.4,0,.2,1);} .ds-btn:focus-visible{outline:3px solid #1b1b1b;outline-offset:3px;} .ds-btn-secundario{background:#fff;color:#1b1b1b;} .ds-btn-secundario:hover,.ds-btn-secundario:active{background:#f3f5f8;}"
+    },
+    {
+      "name": "Botón de peligro",
+      "kind": "button",
+      "refersTo": "button-peligro",
+      "description": "Solo para confirmar algo destructivo.",
+      "html": "<button class=\"ds-btn ds-btn-peligro\">Sí, cancelar la inscripción</button>",
+      "css": ".ds-btn{font-family:'Atkinson Hyperlegible', ui-sans-serif, system-ui, sans-serif;display:inline-flex;min-height:44px;align-items:center;justify-content:center;gap:8px;border-radius:3px;border:2px solid #1b1b1b;padding:8px 16px;font-weight:700;font-size:1.0625rem;line-height:1.25;cursor:pointer;transition:background-color .15s cubic-bezier(.4,0,.2,1);} .ds-btn:focus-visible{outline:3px solid #1b1b1b;outline-offset:3px;} .ds-btn-peligro{background:#b3261e;border-color:#b3261e;color:#fff;} .ds-btn-peligro:hover,.ds-btn-peligro:active{background:#8f1e18;}"
+    },
+    {
+      "name": "Botón de texto",
+      "kind": "button",
+      "description": "Sin caja; subrayado de 2 px que engorda a 4 px.",
+      "html": "<button class=\"ds-btn-texto\">Ver el historial</button>",
+      "css": ".ds-btn-texto{font-family:'Atkinson Hyperlegible', ui-sans-serif, system-ui, sans-serif;display:inline-flex;min-height:44px;align-items:center;gap:4px;padding:0 4px;font-weight:700;font-size:1.0625rem;color:#1b1b1b;background:none;border:0;cursor:pointer;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.2em;} .ds-btn-texto:hover,.ds-btn-texto:active{text-decoration-thickness:4px;} .ds-btn-texto:focus-visible{outline:3px solid #1b1b1b;outline-offset:3px;}"
+    },
+    {
+      "name": "Campo",
+      "kind": "input",
+      "refersTo": "campo",
+      "description": "Caja blanca de borde tinta con etiqueta, ayuda y estado de error.",
+      "html": "<div class=\"ds-grupo\"><label class=\"ds-etiqueta\" for=\"ds-email\">Email</label><input id=\"ds-email\" class=\"ds-campo\" value=\"familia@example.com\"><p class=\"ds-ayuda\">Lo usarás para consultar tu inscripción.</p><label class=\"ds-etiqueta\" for=\"ds-edad\">Edad</label><input id=\"ds-edad\" class=\"ds-campo\" aria-invalid=\"true\" value=\"14\"><p class=\"ds-error\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3.5L2.5 20h19L12 3.5z\"/><path d=\"M12 10v4.5M12 17.5v.01\"/></svg><span>Este taller es de 8 a 12 años.</span></p></div>",
+      "css": ".ds-grupo{font-family:'Atkinson Hyperlegible', ui-sans-serif, system-ui, sans-serif;font-size:1.0625rem;line-height:1.5;color:#1b1b1b;max-width:24rem;} .ds-etiqueta{display:block;margin:16px 0 4px;font-weight:700;} .ds-campo{display:block;box-sizing:border-box;width:100%;min-height:44px;border:2px solid #1b1b1b;border-radius:3px;background:#fff;color:#1b1b1b;padding:8px 12px;font:inherit;} .ds-campo:hover{background:#fff;} .ds-campo:focus-visible{outline:3px solid #1b1b1b;outline-offset:3px;} .ds-campo[aria-invalid=\"true\"]{border-color:#b3261e;background:#fdeceb;} .ds-ayuda{margin:4px 0 0;font-size:.95rem;color:#4a4f57;} .ds-error{margin:4px 0 0;display:flex;align-items:flex-start;gap:4px;font-weight:700;color:#b3261e;} .ds-error svg{margin-top:2px;flex-shrink:0;}"
+    },
+    {
+      "name": "Rótulo",
+      "kind": "custom",
+      "description": "Nombre del taller subrayado con su fluorescente; el trazo dice el estado de plazas.",
+      "html": "<p class=\"ds-leyenda\"><span class=\"ds-rotulo\">Plazas libres</span> <span class=\"ds-rotulo ds-ultimas\">Últimas plazas</span> <span class=\"ds-rotulo ds-completo\">Completo</span> <span class=\"ds-rotulo ds-neutro\">Teatro</span></p>",
+      "css": ".ds-leyenda{font-family:'Atkinson Hyperlegible', ui-sans-serif, system-ui, sans-serif;font-size:1.0625rem;line-height:1.8;color:#1b1b1b;display:flex;flex-wrap:wrap;gap:16px;} .ds-rotulo{font-weight:700;padding:0 .2em;-webkit-box-decoration-break:clone;box-decoration-break:clone;border-radius:2px 5px 3px 6px;background:linear-gradient(to bottom,transparent 6%,#5cc8ff 6%,#5cc8ff 94%,transparent 94%);} .ds-rotulo.ds-ultimas{font-weight:700;padding:0 .2em;-webkit-box-decoration-break:clone;box-decoration-break:clone;border-radius:2px 5px 3px 6px;background:linear-gradient(to bottom,transparent 52%,#5cc8ff 52%,#5cc8ff 96%,transparent 96%);} .ds-rotulo.ds-neutro{font-weight:700;padding:0 .2em;-webkit-box-decoration-break:clone;box-decoration-break:clone;border-radius:2px 5px 3px 6px;background:linear-gradient(to bottom,transparent 6%,#ffd4ee 6%,#ffd4ee 94%,transparent 94%);} .ds-rotulo.ds-completo{font-weight:700;padding:0 .2em;-webkit-box-decoration-break:clone;box-decoration-break:clone;border-radius:2px 5px 3px 6px;background:linear-gradient(to bottom,transparent 6%,#ceeeff 6%,#ceeeff 94%,transparent 94%);} .ds-rotulo.ds-completo{text-decoration:line-through;text-decoration-thickness:3px;text-decoration-color:#1b1b1b;}"
+    },
+    {
+      "name": "Grupo del horario",
+      "kind": "custom",
+      "description": "Botón a ancho completo de una celda del horario; estado normal y elegido.",
+      "html": "<div class=\"ds-celda\"><button class=\"ds-grupo-h\"><span class=\"ds-rotulo-r\">Robótica</span><span class=\"ds-meta\">Hasta las 18:30</span><span class=\"ds-meta\">Lunes y miércoles · 8–12 años</span><span class=\"ds-plazas\">4 plazas libres</span></button><button class=\"ds-grupo-h ds-elegido\"><span class=\"ds-rotulo-r ds-ult\">Robótica</span><span class=\"ds-meta\">Hasta las 19:30</span><span class=\"ds-meta\">Viernes · 8–12 años</span><span class=\"ds-plazas\">Últimas 2 plazas</span><span class=\"ds-plazas ds-marca\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 12.5l5 5L20 6.5\"/></svg>Elegido</span></button></div>",
+      "css": ".ds-celda{display:flex;flex-direction:column;gap:4px;max-width:14rem;font-family:'Atkinson Hyperlegible', ui-sans-serif, system-ui, sans-serif;} .ds-grupo-h{display:block;width:100%;text-align:left;font:inherit;color:#1b1b1b;background:#fff;border:2px solid transparent;border-radius:3px;padding:8px;cursor:pointer;transition:background-color .15s cubic-bezier(.4,0,.2,1);} .ds-grupo-h:hover,.ds-grupo-h:active{background:#f3f5f8;} .ds-grupo-h:focus-visible{outline:3px solid #1b1b1b;outline-offset:3px;} .ds-grupo-h.ds-elegido{border-color:#1b1b1b;background:#ffe1c0;} .ds-rotulo-r{font-weight:700;padding:0 .2em;-webkit-box-decoration-break:clone;box-decoration-break:clone;border-radius:2px 5px 3px 6px;background:linear-gradient(to bottom,transparent 6%,#ff9a2e 6%,#ff9a2e 94%,transparent 94%);} .ds-rotulo-r.ds-ult{font-weight:700;padding:0 .2em;-webkit-box-decoration-break:clone;box-decoration-break:clone;border-radius:2px 5px 3px 6px;background:linear-gradient(to bottom,transparent 52%,#ff9a2e 52%,#ff9a2e 96%,transparent 96%);} .ds-rotulo-r{font-size:1.0625rem;line-height:1.375;} .ds-meta{display:block;font-size:.95rem;color:#4a4f57;font-variant-numeric:tabular-nums;} .ds-meta:first-of-type{margin-top:4px;} .ds-plazas{display:block;margin-top:2px;font-size:.95rem;font-weight:700;} .ds-marca{display:flex;align-items:center;gap:4px;}"
+    },
+    {
+      "name": "Cabecera de taller",
+      "kind": "card",
+      "description": "Bloque de fluorescente pleno con nombre, edades y precio.",
+      "html": "<div class=\"ds-taller\"><h3>Ajedrez</h3><p>De 6 a 12 años · 30 €/mes</p></div>",
+      "css": ".ds-taller{font-family:'Atkinson Hyperlegible', ui-sans-serif, system-ui, sans-serif;color:#1b1b1b;background:#6fe07a;border-radius:3px;padding:12px 16px;max-width:22rem;} .ds-taller h3{margin:0;font-size:1.375rem;line-height:1.25;font-weight:700;} .ds-taller p{margin:4px 0 0;font-weight:700;font-variant-numeric:tabular-nums;}"
+    },
+    {
+      "name": "Navegación",
+      "kind": "nav",
+      "description": "Cabecera blanca con filete de 3 px, marca de cuatro trazos, anclas y botón principal.",
+      "html": "<header class=\"ds-cab\"><a class=\"ds-marca\" href=\"#\"><svg width=\"28\" height=\"28\" viewBox=\"0 0 28 28\" aria-hidden=\"true\"><rect x=\"0\" y=\"3\" width=\"24\" height=\"5\" rx=\"1.5\" fill=\"#ff9a2e\"/><rect x=\"0\" y=\"9.5\" width=\"18\" height=\"5\" rx=\"1.5\" fill=\"#5cc8ff\"/><rect x=\"0\" y=\"16\" width=\"21\" height=\"5\" rx=\"1.5\" fill=\"#ff6ec7\"/><rect x=\"0\" y=\"22.5\" width=\"13\" height=\"4\" rx=\"1.5\" fill=\"#6fe07a\"/></svg>Academia Pequeños Pasos</a><nav><a href=\"#\">Horario</a><a href=\"#\">Talleres</a><a href=\"#\">Inscripción</a></nav><a class=\"ds-cab-btn\" href=\"#\">Inscribirme</a></header>",
+      "css": ".ds-cab{font-family:'Atkinson Hyperlegible', ui-sans-serif, system-ui, sans-serif;font-size:1.0625rem;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:8px 16px;background:#fff;border-bottom:3px solid #1b1b1b;color:#1b1b1b;} .ds-cab a{color:#1b1b1b;font-weight:700;text-decoration:none;min-height:44px;display:inline-flex;align-items:center;} .ds-cab a:focus-visible{outline:3px solid #1b1b1b;outline-offset:3px;} .ds-marca{gap:8px;} .ds-cab nav{margin-left:auto;display:flex;gap:4px;} .ds-cab nav a{padding:0 12px;} .ds-cab nav a:hover,.ds-cab nav a:active{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.2em;} .ds-cab-btn{background:#1b1b1b;color:#fff !important;border:2px solid #1b1b1b;border-radius:3px;padding:8px 16px;transition:background-color .15s;} .ds-cab-btn:hover,.ds-cab-btn:active{background:#3a3a3a;}"
+    },
+    {
+      "name": "Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Caja de borde 2 px; neutra en papel frío o de error para confirmaciones destructivas.",
+      "html": "<div class=\"ds-paneles\"><p class=\"ds-panel\">No hay inscripciones con ese código y email.</p><p class=\"ds-panel ds-panel-error\">Vas a sustituir todos los datos por la copia. ¿Seguro?</p></div>",
+      "css": ".ds-paneles{font-family:'Atkinson Hyperlegible', ui-sans-serif, system-ui, sans-serif;font-size:1.0625rem;line-height:1.5;color:#1b1b1b;display:grid;gap:12px;max-width:32rem;} .ds-panel{margin:0;border:2px solid #1b1b1b;background:#f3f5f8;padding:16px;} .ds-panel-error{border-color:#b3261e;background:#fdeceb;}"
+    }
+  ],
+  "narrative": {
+    "northStar": "La hoja de la nevera",
+    "overview": "La semana se lee como la hoja de horario que una familia pega en la nevera: tinta casi negra sobre papel blanco, filetes de tabla y cada taller marcado con su rotulador fluorescente. Todo el sistema sale de ese objeto. No hay tarjetas flotantes ni sombras; la estructura la dan las reglas horizontales (gruesas para abrir, finas para separar) y el color solo aparece donde una mano lo pondría: detrás del nombre de un taller.\n\nEl fluorescente no es decoración, es información. La forma del trazo dice el estado de plazas (entero, a media altura, pálido y tachado), así que una familia con prisa lee el horario de un vistazo desde el móvil. Una sola familia tipográfica, Atkinson Hyperlegible, carga con toda la jerarquía solo con tamaño y peso.\n\nRechaza la web de academia infantil de tarjetas pastel, mascotas y letras de cera.",
+    "keyCharacteristics": [
+      "Papel blanco, tinta #1b1b1b, filetes de 1, 2 y 3 px; ninguna sombra.",
+      "Cuatro fluorescentes, uno por taller, siempre de fondo detrás de tinta.",
+      "El trazo del rotulador codifica el estado de plazas.",
+      "Una tipografía, dos pesos (400 y 700), cifras tabulares en horas, precios y códigos.",
+      "Esquinas de 3 px: rectangulares, no redondeadas.",
+      "Objetivos táctiles de 44 px como mínimo en todo lo pulsable."
+    ],
+    "rules": [
+      {
+        "name": "The Rotulador Detrás Rule",
+        "body": "Un fluorescente nunca es color de texto ni de borde: siempre va de fondo, detrás de tinta. Si un color de taller aparece como `color:` o `border-color:`, está mal.",
+        "section": "colors"
+      },
+      {
+        "name": "The Un Color Por Taller Rule",
+        "body": "Cada taller tiene exactamente un fluorescente y su pálido, y se usa igual en horario, talleres, inscripción y Mis inscripciones; no se presta a otros fines.",
+        "section": "colors"
+      },
+      {
+        "name": "The Un Solo Lápiz Rule",
+        "body": "Una familia y dos pesos. La jerarquía se hace con tamaño y 700; no se añaden cursivas, pesos intermedios ni una segunda familia de titulares.",
+        "section": "typography"
+      },
+      {
+        "name": "The Cifras En Columna Rule",
+        "body": "Horas, precios, plazas, edades y códigos llevan `.num` (cifras tabulares) para que se alineen en la tabla.",
+        "section": "typography"
+      },
+      {
+        "name": "The Filete No Sombra Rule",
+        "body": "Para separar o agrupar se usa una regla de la hoja (1, 2 o 3 px) o un panel de papel frío, nunca una sombra.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** pon cada fluorescente de taller solo de fondo detrás de tinta #1b1b1b, a través de `data-taller` y `--fluor` / `--fluor-suave`.",
+      "**Do** expresa el estado de plazas con la forma del trazo del `.rotulo` (libre, ultimas, completo) y repítelo en texto: el color nunca va solo.",
+      "**Do** separa con filetes de 3 px tinta (secciones), 2 px tinta (controles y paneles) y 1 px #d5d9e0 (filas).",
+      "**Do** mantén todo lo pulsable en 44 px de alto como mínimo y el foco en contorno tinta de 3 px separado 3 px.",
+      "**Do** usa `.num` en horas, precios, plazas, edades y códigos.",
+      "**Do** usa esquina de 3 px en botones y campos, y esquina viva en paneles."
+    ],
+    "donts": [
+      "**Don't** uses tarjetas pastel, mascotas ni letras de cera: es lo que esta web rechaza.",
+      "**Don't** añadas sombras; la profundidad es filete o papel frío (#f3f5f8).",
+      "**Don't** uses un fluorescente como color de texto o de borde, ni lo apliques a algo que no sea un taller.",
+      "**Don't** añadas una segunda familia, cursivas ni pesos fuera de 400 y 700.",
+      "**Don't** redondees botones o campos más allá de 3 px; el círculo queda reservado al número de paso.",
+      "**Don't** pongas rótulos pequeños en mayúsculas sobre los títulos; las mayúsculas espaciadas solo nombran los días de la semana en el horario."
+    ]
+  }
+}

@@ -19,10 +19,10 @@
   --color-error: #b3261e;
   --color-error-hover: #8f1e18;
   --color-tinta-hover: #3a3a3a;
-  --color-fluor-robotica: #ffb15c;
-  --color-fluor-ingles: #9fd3ff;
-  --color-fluor-teatro: #ffa3d6;
-  --color-fluor-ajedrez: #8fe39a;
+  --color-fluor-robotica: #ff9a2e;
+  --color-fluor-ingles: #5cc8ff;
+  --color-fluor-teatro: #ff6ec7;
+  --color-fluor-ajedrez: #6fe07a;
   --color-error-fondo: #fdeceb;
   --color-aviso-fondo: #fff4c2;
   --color-ok: #1d6b2a;
@@ -30,11 +30,11 @@
   --color-seleccion: #ffe45c;
 }
 
-/* Un fluorescente por taller (solo de fondo detrás de tinta) y una tinta oscura del mismo tono. */
-[data-taller='robotica'] { --fluor: var(--color-fluor-robotica); --fluor-suave: #ffe2c2; --fluor-tinta: #8a3b00; }
-[data-taller='ingles'] { --fluor: var(--color-fluor-ingles); --fluor-suave: #dcefff; --fluor-tinta: #0b4f8a; }
-[data-taller='teatro'] { --fluor: var(--color-fluor-teatro); --fluor-suave: #ffdcef; --fluor-tinta: #8c1d5c; }
-[data-taller='ajedrez'] { --fluor: var(--color-fluor-ajedrez); --fluor-suave: #d6f5da; --fluor-tinta: #1d6b2a; }
+/* Un fluorescente por taller (solo de fondo detrás de tinta) y su versión suave. */
+[data-taller='robotica'] { --fluor: var(--color-fluor-robotica); --fluor-suave: #ffe1c0; }
+[data-taller='ingles'] { --fluor: var(--color-fluor-ingles); --fluor-suave: #ceeeff; }
+[data-taller='teatro'] { --fluor: var(--color-fluor-teatro); --fluor-suave: #ffd4ee; }
+[data-taller='ajedrez'] { --fluor: var(--color-fluor-ajedrez); --fluor-suave: #d4f6d7; }
 
 @layer base {
   html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }

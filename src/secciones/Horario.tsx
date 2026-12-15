@@ -120,7 +120,7 @@ function BotonGrupo({ g, dia, estado, abierto, elegido, onElegir, conHora = fals
         <Rotulo tallerId={taller.id} plazas={plazas} className="text-[1.0625rem] leading-snug">{taller.nombre}</Rotulo>
         <span className="num mt-1 block text-[0.95rem] text-tinta-suave">{conHora ? `${g.inicio}–${g.fin}` : `Hasta las ${g.fin}`}</span>
         <span className="block text-[0.95rem] text-tinta-suave">{dias} · {edades}</span>
-        <span className={`mt-0.5 block text-[0.95rem] font-bold ${plazas === 'completo' ? 'text-error' : ''}`}>{texto}</span>
+        <span className={`mt-0.5 block text-[0.95rem] font-bold `}>{texto}</span>
         {elegido && <span className="mt-0.5 flex items-center gap-1 text-[0.95rem] font-bold"><IconoCheck width={16} height={16} />Elegido</span>}
       </span>
     </button>

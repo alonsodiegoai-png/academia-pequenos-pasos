@@ -37,15 +37,14 @@ export function Cabecera({ children }: { children?: React.ReactNode }) {
         <a href="#inscripcion" className="btn btn-primario ml-auto shrink-0 no-underline lg:ml-2">Inscribirme</a>
       </div>
       <nav aria-label="Secciones" className="relative border-t border-filete lg:hidden">
-        <ul className="mx-auto flex max-w-6xl overflow-x-auto px-2 pr-8 [scrollbar-width:none]">
-          {ENLACES.map(([href, texto]) => (
+        <ul className="mx-auto flex max-w-6xl overflow-x-auto px-2 [scrollbar-width:none]">
+          {/* En móvil la marca ya lleva al horario: así caben las tres anclas a 360 px. */}
+          {ENLACES.slice(1).map(([href, texto]) => (
             <li key={href} className="shrink-0">
               <a href={href} className="inline-flex min-h-11 items-center px-3 text-[0.95rem] font-bold no-underline">{texto}</a>
             </li>
           ))}
         </ul>
-        {/* Indica que la fila de enlaces sigue a la derecha. */}
-        <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-papel to-transparent" />
       </nav>
       {children}
     </header>

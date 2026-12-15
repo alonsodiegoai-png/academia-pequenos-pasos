@@ -21,7 +21,7 @@ export function Pie({ academia }: { academia: Academia }) {
             hola@example.com<br />
             Atención: de lunes a viernes, de 16:00 a 19:30
           </address>
-          <p className="mt-3 border-l-0 font-bold">Academia ficticia: los datos de contacto son inventados.</p>
+          <p className="mt-3 font-bold">Academia ficticia: los datos de contacto son inventados.</p>
           <p className="mt-3 text-tinta-suave">
             {AUTOR ? <>Proyecto de portfolio de <a href={AUTOR.enlace} className="font-bold text-tinta underline">{AUTOR.nombre}</a>.</> : 'Proyecto de ejemplo para portfolio.'}
           </p>
