@@ -67,7 +67,7 @@ export function MisInscripciones({ academia, consulta }: { academia: Academia; c
             onChange={(e) => setCodigo(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && buscar()} />
           <p id="mi-codigo-ayuda" className="ayuda">Está en la confirmación: I- y cuatro cifras.</p>
         </div>
-        <button type="button" className="btn btn-primario mt-8" onClick={buscar}>Buscar</button>
+        <button type="button" className="btn btn-primario mt-[1.9375rem]" onClick={buscar}>Buscar</button>
       </div>
 
       <div role="status" aria-live="polite" className="mt-6">

@@ -22,7 +22,7 @@ export function Talleres({ estado, onElegir }: { estado: EstadoDatos; onElegir: 
                       <p className="font-bold">{etiquetaDias(g)}</p>
                       <p className="num text-tinta-suave">{g.inicio}–{g.fin} · {g.plazas} plazas</p>
                       <p className="mt-0.5 text-[0.95rem]">
-                        <Rotulo tallerId={t.id} plazas={plazas}>{texto}</Rotulo>
+                        <Rotulo tallerId={t.id} plazas={plazas} className="-ml-[0.2em]">{texto}</Rotulo>
                       </p>
                     </div>
                     <button type="button" className="btn btn-secundario" onClick={() => onElegir(g.id)}

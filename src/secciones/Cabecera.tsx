@@ -56,10 +56,10 @@ export function Cabecera({ children }: { children?: React.ReactNode }) {
 function Marca() {
   return (
     <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true" focusable="false">
-      <rect x="2" y="3" width="24" height="5" rx="1.5" fill="var(--color-fluor-robotica)" />
-      <rect x="2" y="9.5" width="18" height="5" rx="1.5" fill="var(--color-fluor-ingles)" />
-      <rect x="2" y="16" width="21" height="5" rx="1.5" fill="var(--color-fluor-teatro)" />
-      <rect x="2" y="22.5" width="13" height="4" rx="1.5" fill="var(--color-fluor-ajedrez)" />
+      <rect x="0" y="3" width="24" height="5" rx="1.5" fill="var(--color-fluor-robotica)" />
+      <rect x="0" y="9.5" width="18" height="5" rx="1.5" fill="var(--color-fluor-ingles)" />
+      <rect x="0" y="16" width="21" height="5" rx="1.5" fill="var(--color-fluor-teatro)" />
+      <rect x="0" y="22.5" width="13" height="4" rx="1.5" fill="var(--color-fluor-ajedrez)" />
     </svg>
   );
 }
