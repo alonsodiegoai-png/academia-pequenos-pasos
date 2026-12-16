@@ -151,5 +151,4 @@ I-0001 tiene plaza en *Ajedrez, miércoles* (8 plazas). Las cuentas de abajo est
 - **Sin servidor:** cada navegador tiene sus propios datos. Si borras los datos del sitio, se pierden, salvo que hayas descargado una copia. Nadie recibe emails.
 - **«Mis inscripciones» no es privado de verdad:** cualquiera que tenga acceso al navegador puede ver lo guardado en él. El email solo filtra.
 - **Dos pestañas abiertas:** si cambias algo en las dos a la vez, gana la que guarda primero. La otra recibe un aviso de revisión desactualizada y tiene que repetir la acción.
-- **Fechas de los eventos:** el historial muestra la fecha en UTC, así que una acción hecha cerca de medianoche puede salir con el día anterior.
 - **Al recargar la página** se pierde la pantalla «Listo». La inscripción sí queda guardada y aparece en «Mis inscripciones».
