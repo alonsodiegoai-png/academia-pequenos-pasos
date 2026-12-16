@@ -1,5 +1,9 @@
 # Academia Pequeños Pasos
 
+[![Pruebas y publicación](https://github.com/alonsodiegoai-png/academia-pequenos-pasos/actions/workflows/pages.yml/badge.svg)](https://github.com/alonsodiegoai-png/academia-pequenos-pasos/actions/workflows/pages.yml)
+
+**Ver la web:** https://alonsodiegoai-png.github.io/academia-pequenos-pasos/
+
 Web de ejemplo para el portfolio de **Diego Alonso Frias**: inscripciones a extraescolares de Primaria en una academia **ficticia** (los datos de contacto son inventados). Tiene una sola página:
 
 - un horario semanal interactivo en la portada;
@@ -16,7 +20,7 @@ No hay servidor: los datos se guardan en el `localStorage` del navegador. Todas 
 
 ![El horario de la semana en escritorio, con la franja «Proyecto de portfolio · Ver cómo está hecho» arriba](docs/capturas/horario-escritorio.png)
 
-1. Abre la web y pulsa **«Ver cómo está hecho»**, en la franja oscura de arriba.
+1. Abre [la web](https://alonsodiegoai-png.github.io/academia-pequenos-pasos/) y pulsa **«Ver cómo está hecho»**, en la franja oscura de arriba.
 2. Pulsa **«Ejecutar casos guiados»**. Siete reglas del negocio se comprueban en tu navegador sobre una copia aislada de los datos, y cada caso dice qué se esperaba y qué pasó.
 3. Abre el código de las reglas en [`src/domain/ejecutar.ts`](src/domain/ejecutar.ts) y la última ejecución fechada de las pruebas en [`docs/pruebas.md`](docs/pruebas.md).
 
@@ -50,6 +54,8 @@ npm run dev
 | `npm test` | Pruebas del dominio (Vitest) |
 | `npm run e2e` | Pruebas en navegador a 360 y 1280 px (Playwright; la primera vez: `npx playwright install chromium`) |
 | `npm run typecheck` | Solo tipos |
+
+Cada push a `main` ejecuta en GitHub Actions los tipos, Vitest y Playwright (360 y 1280 px). Si todo pasa, publica `dist` en GitHub Pages ([`.github/workflows/pages.yml`](.github/workflows/pages.yml)).
 
 `dist/index.html` se puede abrir tal cual o servir desde cualquier sitio. También funciona dentro de un `<iframe sandbox="allow-scripts">`: ahí no hay `localStorage`, así que trabaja en memoria y lo avisa arriba.
 
