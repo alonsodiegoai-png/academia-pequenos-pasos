@@ -45,8 +45,7 @@ export function App() {
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 px-4 py-1 text-[0.95rem] sm:px-6">
           <p>
             <strong>
-              Proyecto de portfolio
-              {AUTOR && <> de <a href={AUTOR.enlace} className="text-papel underline">{AUTOR.nombre}</a></>}.
+              Proyecto de portfolio de {AUTOR}.
             </strong>
             <span className="hidden sm:inline"> La academia es inventada; la inscripción funciona de verdad en este navegador.</span>
           </p>

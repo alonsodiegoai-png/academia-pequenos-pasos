@@ -1,6 +1,6 @@
 # Academia Pequeños Pasos
 
-Web de ejemplo para portfolio: inscripciones a extraescolares de Primaria en una academia **ficticia** (los datos de contacto son inventados). Tiene una sola página:
+Web de ejemplo para el portfolio de **Diego Alonso Frias**: inscripciones a extraescolares de Primaria en una academia **ficticia** (los datos de contacto son inventados). Tiene una sola página:
 
 - un horario semanal interactivo en la portada;
 - los talleres;

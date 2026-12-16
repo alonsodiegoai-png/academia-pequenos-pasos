@@ -24,7 +24,7 @@ export function Pie({ academia, revisorAbierto, setRevisorAbierto }: {
           </address>
           <p className="mt-3 font-bold">Academia ficticia: los datos de contacto son inventados.</p>
           <p className="mt-3 text-tinta-suave">
-            {AUTOR ? <>Proyecto de portfolio de <a href={AUTOR.enlace} className="font-bold text-tinta underline">{AUTOR.nombre}</a>.</> : 'Proyecto de ejemplo para portfolio.'}
+            Proyecto de portfolio de <strong className="text-tinta">{AUTOR}</strong>.
           </p>
         </div>
         <CopiaDatos academia={academia} />
