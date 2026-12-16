@@ -1,16 +1,16 @@
 # Pruebas: resultados de una ejecución real
 
-**Fecha:** 15/12/2026, 15:43 (hora peninsular, UTC+1).
+**Fecha:** 16/12/2026, 18:11 (hora peninsular, UTC+1).
 **Entorno:** Windows 11, Node 26.13.1, Vitest 5.1, Playwright 1.66 con Chromium.
 
 Todos los números de este documento salen de esa ejecución. Los comandos se lanzaron uno tras otro y los cuatro terminaron con código 0.
 
 | Comando | Resultado |
 |---|---|
-| `npx tsc -b` | Sin errores |
+| `npm run typecheck` (`tsc -b`) | Sin errores |
 | `npx vitest run` | **96 de 96** pruebas superadas, en 10 archivos |
-| `npx playwright test` | **24 de 24** pruebas superadas (12 recorridos × 2 anchos), en 17,4 s |
-| `npx vite build` | `dist/index.html`, un solo archivo de 379,5 kB (135,6 kB con gzip) |
+| `npx playwright test` | **26 de 26** pruebas superadas (13 recorridos × 2 anchos), en 21,0 s |
+| `npm run build` | `dist/index.html`, un solo archivo de 380,6 kB (135,9 kB con gzip), sin ninguna URL externa en `src` ni `href` |
 
 **Red:** `dist/index.html` no tiene ningún atributo `src` ni `href` con `http(s)://`. Las fuentes van incrustadas en woff2.
 
@@ -48,6 +48,7 @@ Cada recorrido se ejecuta dos veces, en el proyecto `movil-360` (360 × 780) y e
 | **Copia inválida** (un código repetido): no se restaura nada y se muestra el motivo | ✓ | ✓ |
 | Copia válida: pide confirmación antes de sustituir los datos | ✓ | ✓ |
 | Casos guiados del modo revisor: 7 de 7 | ✓ | ✓ |
+| «Ver cómo está hecho», en la franja de portfolio: abre el modo revisor y deja el foco en su título, visible en pantalla | ✓ | ✓ |
 | Dentro de un **iframe con `sandbox="allow-scripts"`**: aviso de que no hay almacenamiento, inscripción completa en memoria, búsqueda en Mis inscripciones, sin desbordamiento | ✓ | ✓ |
 
 ## Fiabilidad

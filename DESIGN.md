@@ -233,6 +233,9 @@ Borde 2 px y relleno de 12 a 16 px, sin esquina. Neutro: tinta sobre papel frío
 ### Navegación
 Cabecera blanca pegajosa con filete inferior de 3 px. Marca de cuatro trazos fluorescentes, nombre en 700 y enlaces de anclas en 700 con subrayado de 2 px en hover. Por debajo de 1024 px los enlaces bajan a una fila de 0.95rem con Talleres, Inscripción y Mis inscripciones (la marca ya lleva al horario), que cabe entera a 360 px. Con altura menor de 500 px (móvil en horizontal) la cabecera deja de ser pegajosa.
 
+### Franja de portfolio
+Banda de tinta (#1b1b1b) con texto en papel, encima de la cabecera y no pegajosa: se va al hacer scroll. Separa la capa de portfolio de la academia ficticia. Texto a 0.95rem; por debajo de 640 px solo queda «Proyecto de portfolio.» y el botón de texto «Ver cómo está hecho», que abre el modo revisor y lleva el foco a su título. El anillo de foco dentro de la banda es de papel.
+
 ### Pasos de la inscripción
 Círculos de 32 px con número en cifras tabulares: el actual macizo en tinta, los hechos con borde tinta y check, los pendientes con borde filete y etiqueta en tinta suave.
 

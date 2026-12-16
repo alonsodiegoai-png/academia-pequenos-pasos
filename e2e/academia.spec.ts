@@ -210,6 +210,14 @@ test('los casos guiados del modo revisor salen todos correctos', async ({ page }
   await expect(page.locator('[data-casos-resumen]')).toHaveText('7 de 7 casos correctos.');
 });
 
+test('«Ver cómo está hecho» abre el modo revisor y lleva el foco a su título', async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Ver cómo está hecho' }).click();
+  await expect(page.getByRole('button', { name: 'Cerrar el modo revisor' })).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#revisor-titulo')).toBeFocused();
+  await expect(page.locator('#revisor-titulo')).toBeInViewport();
+});
+
 test('dentro de un iframe con sandbox="allow-scripts" funciona en memoria', async ({ page, baseURL }) => {
   await page.setContent(`<!DOCTYPE html><html><body style="margin:0">
     <iframe id="f" sandbox="allow-scripts" src="${baseURL}" style="border:0;width:100vw;height:100vh"></iframe></body></html>`);

@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useAcademia } from './app/useAcademia';
+import { AUTOR } from './autor';
 import { Avisos } from './secciones/Avisos';
 import { fechaCorta } from './domain/fechas';
 import { Cabecera } from './secciones/Cabecera';
@@ -13,6 +14,15 @@ export function App() {
   const academia = useAcademia();
   const [grupoPedido, setGrupoPedido] = useState({ grupoId: '', vez: 0 });
   const [consulta, setConsulta] = useState<{ email: string; codigo: string; vez: number } | null>(null);
+  const [revisorAbierto, setRevisorAbierto] = useState(false);
+
+  const verComoEstaHecho = useCallback(() => {
+    setRevisorAbierto(true);
+    requestAnimationFrame(() => {
+      document.getElementById('modo-revisor')?.scrollIntoView();
+      document.getElementById('revisor-titulo')?.focus({ preventScroll: true });
+    });
+  }, []);
 
   const elegirGrupo = useCallback((grupoId: string) => {
     setGrupoPedido((p) => ({ grupoId, vez: p.vez + 1 }));
@@ -30,6 +40,19 @@ export function App() {
       <a href="#inscripcion" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:bg-papel focus:p-3 focus:font-bold">
         Saltar a la inscripción
       </a>
+      {/* Capa de portfolio: separada de la academia por el fondo oscuro, y fuera de la cabecera fija. */}
+      <aside aria-label="Sobre este proyecto" data-portfolio className="bg-tinta text-papel [&_:focus-visible]:outline-papel">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 px-4 py-1 text-[0.95rem] sm:px-6">
+          <p>
+            <strong>
+              Proyecto de portfolio
+              {AUTOR && <> de <a href={AUTOR.enlace} className="text-papel underline">{AUTOR.nombre}</a></>}.
+            </strong>
+            <span className="hidden sm:inline"> La academia es inventada; la inscripción funciona de verdad en este navegador.</span>
+          </p>
+          <button type="button" className="btn-texto text-papel" onClick={verComoEstaHecho}>Ver cómo está hecho</button>
+        </div>
+      </aside>
       <Cabecera>
         {(academia.fechaSimulada || academia.falloSimulado) && (
           <div data-simulacion className="border-t-2 border-tinta bg-aviso-fondo">
@@ -52,7 +75,7 @@ export function App() {
         <Inscripcion academia={academia} grupoPedido={grupoPedido} onVerInscripcion={verInscripcion} />
         <MisInscripciones academia={academia} consulta={consulta} />
       </main>
-      <Pie academia={academia} />
+      <Pie academia={academia} revisorAbierto={revisorAbierto} setRevisorAbierto={setRevisorAbierto} />
     </>
   );
 }

@@ -6,11 +6,33 @@ Web de ejemplo para portfolio: inscripciones a extraescolares de Primaria en una
 - los talleres;
 - una inscripción en tres pasos;
 - «Mis inscripciones», donde se puede consultar, cambiar de grupo y cancelar;
-- un pie con copia de datos y un **modo revisor** para comprobar las reglas.
+- un pie con copia de datos y un **modo revisor** para comprobar las reglas, que también se abre desde la franja de arriba.
 
 No hay servidor: los datos se guardan en el `localStorage` del navegador. Todas las reglas del negocio viven en `src/domain`, en TypeScript puro y probado. Ese núcleo se puede reutilizar en otros encargos.
 
 **Stack:** React 19, TypeScript, Vite, Tailwind 4, Vitest y Playwright. Tipografía Atkinson Hyperlegible incrustada en el HTML: la web no hace **ninguna petición de red** al ejecutarse.
+
+## Evalúalo en 60 segundos
+
+![El horario de la semana en escritorio, con la franja «Proyecto de portfolio · Ver cómo está hecho» arriba](docs/capturas/horario-escritorio.png)
+
+1. Abre la web y pulsa **«Ver cómo está hecho»**, en la franja oscura de arriba.
+2. Pulsa **«Ejecutar casos guiados»**. Siete reglas del negocio se comprueban en tu navegador sobre una copia aislada de los datos, y cada caso dice qué se esperaba y qué pasó.
+3. Abre el código de las reglas en [`src/domain/ejecutar.ts`](src/domain/ejecutar.ts) y la última ejecución fechada de las pruebas en [`docs/pruebas.md`](docs/pruebas.md).
+
+| Qué demuestra | Dónde verlo |
+|---|---|
+| Reglas del negocio en TypeScript puro, con reloj e ids inyectados | [`src/domain`](src/domain), con sus pruebas `*.test.ts` al lado |
+| Un doble clic no crea dos inscripciones (comandos idempotentes) | Caso guiado «Doble clic en Confirmar» y la primera prueba e2e |
+| Lista de espera con promoción automática al cancelar o cambiar de grupo | Prueba e2e «cancelar una plaza promueve al primero en espera» y [conciliación manual](#conciliación-manual-cancelar-i-0001) |
+| Los datos no se pierden: copia literal de datos dañados, migración v1 → v2, restauración todo o nada | [`almacen.ts`](src/domain/almacen.ts), [`migracion.ts`](src/domain/migracion.ts), [`copia.ts`](src/domain/copia.ts) |
+| Accesibilidad: foco gestionado, errores anunciados, objetivos de 44 px, contraste AA | Prueba con teclado cualquier paso de la inscripción |
+| Sin red y en un solo archivo; funciona dentro de un `<iframe sandbox="allow-scripts">` | [`vite.config.ts`](vite.config.ts) y la última prueba e2e |
+
+<p>
+  <img src="docs/capturas/horario-movil.png" width="240" alt="El horario a 360 px: un día debajo de otro">
+  <img src="docs/capturas/casos-guiados.png" width="540" alt="Modo revisor: 7 de 7 casos guiados correctos">
+</p>
 
 ## Cómo ejecutarlo
 

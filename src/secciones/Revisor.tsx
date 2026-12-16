@@ -16,7 +16,7 @@ export function Revisor({ academia }: { academia: Academia }) {
     <div id="modo-revisor" className="border-t-2 border-tinta bg-papel">
       <div className="mx-auto max-w-6xl space-y-10 px-4 py-8 sm:px-6">
         <div>
-          <h2 className="text-[1.75rem] font-bold">Modo revisor</h2>
+          <h2 id="revisor-titulo" tabIndex={-1} className="text-[1.75rem] font-bold">Modo revisor</h2>
           <p className="mt-1 max-w-[65ch] text-tinta-suave">Herramientas para comprobar las reglas. La fecha simulada y el fallo de guardado afectan a toda la página hasta que los quites.</p>
           <nav aria-label="Partes del modo revisor" className="mt-3 flex flex-wrap gap-x-4">
             {[['rev-casos', 'Casos guiados'], ['rev-controles', 'Fecha y guardado'], ['rev-resumen', 'Resumen'], ['rev-historial', 'Historial'], ['rev-restablecer', 'Restablecer']].map(([id, t]) => (

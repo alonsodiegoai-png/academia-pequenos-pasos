@@ -1,15 +1,16 @@
 import { useRef, useState } from 'react';
+import { AUTOR } from '../autor';
 import type { Academia } from '../app/useAcademia';
 import { exportarCopia, restaurarCopia } from '../domain/copia';
 import { fechaCorta, fechaLocal } from '../domain/fechas';
 import { IconoAlerta, IconoCheck, IconoCopiar, IconoDescargar, IconoInfo, IconoSubir } from '../ui/Iconos';
 import { Revisor } from './Revisor';
 
-// Autoría del portfolio: pendiente de nombre y enlace.
-const AUTOR: { nombre: string; enlace: string } | null = null;
-
-export function Pie({ academia }: { academia: Academia }) {
-  const [revisorAbierto, setRevisorAbierto] = useState(false);
+export function Pie({ academia, revisorAbierto, setRevisorAbierto }: {
+  academia: Academia;
+  revisorAbierto: boolean;
+  setRevisorAbierto: (abierto: boolean) => void;
+}) {
   return (
     <footer className="border-t-[3px] border-tinta bg-papel-2">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-10 sm:px-6 md:grid-cols-[1fr_1.4fr]">
@@ -31,7 +32,7 @@ export function Pie({ academia }: { academia: Academia }) {
       <div className="border-t-2 border-tinta">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-4 sm:px-6">
           <button type="button" className="btn btn-secundario" aria-expanded={revisorAbierto} aria-controls="modo-revisor"
-            onClick={() => setRevisorAbierto((v) => !v)}>
+            onClick={() => setRevisorAbierto(!revisorAbierto)}>
             {revisorAbierto ? 'Cerrar el modo revisor' : 'Modo revisor'}
           </button>
           <span className="text-tinta-suave">Para comprobar las reglas por dentro.</span>
